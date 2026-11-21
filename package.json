@@ -2,7 +2,7 @@
   "name": "sole-and-stride",
   "private": true,
   "scripts": {
-    "build:css": "tailwindcss -c tailwind.config.js -i static/src/input.css -o static/css/site.css --minify",
+    "build:css": "node init && tailwindcss -c tailwind.config.js -i static/src/input.css -o static/css/site.css --minify",
     "watch:css": "tailwindcss -c tailwind.config.js -i static/src/input.css -o static/css/site.css --watch"
   },
   "devDependencies": {
