@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% load shop_tags %}
+{% block title %}Your bag - {{ site.shop_name }}{% endblock %}
+{% block content %}
+<div class="wrap max-w-3xl py-10 md:py-16">
+  <h1 class="h-lg">Your bag</h1>
+  <div id="cart-page" class="mt-8"><p class="text-muted">Loading...</p></div>
+</div>
+{% endblock %}

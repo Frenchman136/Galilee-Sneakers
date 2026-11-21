@@ -1,0 +1,177 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<div class="gx gx-page gx-till">
+  <header class="gx-hello"><div><h1>Sell in shop</h1><p>Tap a shoe, tap the size, then record the sale. Stock goes down by itself.</p></div></header>
+
+  <div class="gx-till-grid">
+    <section class="gx-card">
+      {% if countries|length > 1 %}<div class="gx-pills" id="t-countries" style="margin-bottom:12px;width:max-content">{% for c in countries %}<a data-c="{{ c.code }}" class="{% if forloop.first %}on{% endif %}">{{ c.name }} ({{ c.currency }})</a>{% endfor %}</div>{% endif %}
+      <input id="t-search" class="gx-input" type="search" placeholder="🔍  Search shoes…" autocomplete="off">
+      <div id="t-products" class="t-products"></div>
+      <p id="t-none" class="gx-hint" hidden>No shoes match. Is it in stock? Receive stock first.</p>
+    </section>
+
+    <section class="gx-card t-cart">
+      <h3>This sale</h3>
+      <div id="t-lines"><p class="gx-hint">Nothing added yet. Tap a shoe on the left.</p></div>
+      <div class="t-total"><span>Total</span><b id="t-total">0</b></div>
+      {% if show_cost %}<p id="t-profit" class="gx-hint"></p>{% endif %}
+
+      <p class="gx-hint" style="margin-top:14px">How did the customer pay?</p>
+      <div class="gx-pills t-pay" id="t-pay">{% for k, label in payments %}<a data-p="{{ k }}" class="{% if forloop.first %}on{% endif %}">{{ label }}</a>{% endfor %}</div>
+
+      <details class="t-more"><summary>Customer name, phone or earlier date (optional)</summary>
+        <label class="gx-field">Customer name<input id="t-name" maxlength="100"></label>
+        <label class="gx-field">Phone<input id="t-phone" maxlength="20" inputmode="tel"></label>
+        <label class="gx-field">Date of sale <small>(leave as today unless you are entering a past sale)</small><input id="t-date" type="date" max="{{ today }}" value="{{ today }}"></label>
+      </details>
+      <p id="t-error" class="t-error" hidden></p>
+      <button id="t-go" class="gx-primary" disabled>Record sale</button>
+    </section>
+  </div>
+
+  <section class="gx-card">
+    <h3>Recent shop sales</h3>
+    {% for o in recent %}
+    <div class="gx-item"><i>🛒</i>
+      <span>{{ o.items.all.0.product_name }}{% if o.items.count > 1 %} +{{ o.items.count|add:"-1" }} more{% endif %}<small>{{ o.reference }} · {{ o.created_at|date:"d M, H:i" }} · {{ o.payment_method_label }}</small></span>
+      <b>{{ o.currency }} {{ o.total|floatformat:"0g" }}</b>
+      <a class="gx-btn sm" href="{% url 'dashboard:receipt' o.pk %}" target="_blank">Receipt</a>
+      <form method="post" action="{% url 'dashboard:void' o.pk %}" onsubmit="return confirm('Undo this sale? The pair(s) go back into stock and the sale stops counting.')">{% csrf_token %}<button class="gx-ghost" style="padding:5px 10px;font-size:12px">Undo</button></form>
+    </div>
+    {% empty %}<p class="gx-hint">No shop sales yet.</p>{% endfor %}
+  </section>
+</div>
+
+<div id="t-done" class="t-done" hidden><div class="gx-card">
+  <p style="font-size:44px;margin:0">✅</p><h3 style="font-size:20px">Sale recorded</h3>
+  <p id="t-done-text"></p>
+  <a id="t-receipt" class="gx-primary" style="display:block;text-align:center;text-decoration:none" target="_blank">Print receipt</a>
+  <button class="gx-ghost" style="width:100%;margin-top:8px" onclick="location.reload()">Start a new sale</button>
+</div></div>
+
+<style>
+.gx-till-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(300px,1fr);gap:14px;align-items:start}
+@media(max-width:860px){.gx-till-grid{grid-template-columns:1fr}.t-cart{order:-1}}
+.t-products{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+.t-p{border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;background:var(--card);text-align:left;padding:0;color:inherit}
+.t-p img,.t-p .ph{width:100%;aspect-ratio:1;object-fit:cover;background:rgba(128,128,128,.15);display:block}
+.t-p span{display:block;padding:8px 10px 2px;font-size:13px;font-weight:600;line-height:1.25}.t-p small{display:block;padding:0 10px 10px;font-size:12px;color:var(--mute)}
+.t-p.open{outline:2px solid #0071e3}
+.t-sizes{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;padding:12px;border-radius:14px;background:rgba(128,128,128,.1)}
+.t-size{padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:15px;font-weight:600;color:inherit}
+.t-size small{display:block;font-weight:400;font-size:11px;color:var(--mute)}
+.t-line{display:grid;grid-template-columns:1fr auto;gap:6px 10px;padding:12px 0;border-top:1px solid var(--line)}
+.t-line:first-child{border-top:0}.t-line b{font-size:14px}.t-line small{display:block;color:var(--mute)}
+.t-qty{display:inline-flex;align-items:center;gap:4px}.t-qty button{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;font-size:18px;cursor:pointer}
+.t-price{width:120px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(128,128,128,.08);color:inherit;font-size:15px;text-align:right}
+.t-warn{grid-column:1/-1;font-size:12px;color:var(--red)}
+.t-total{display:flex;justify-content:space-between;align-items:baseline;padding-top:12px;border-top:2px solid var(--line);font-size:15px}.t-total b{font-size:28px;letter-spacing:-.02em}
+.t-pay{margin:6px 0 4px;width:100%}.t-pay a{flex:1;text-align:center;padding:9px 6px}
+.t-more{margin:12px 0;font-size:13px}.t-more summary{cursor:pointer;color:var(--mute)}.t-more label{margin-top:10px}
+.t-error{color:var(--red);font-size:13.5px;margin:8px 0}
+.t-done{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;z-index:100;padding:20px}.t-done .gx-card{max-width:380px;width:100%;text-align:center}
+</style>
+
+{{ products|json_script:"t-data" }}
+{{ countries|json_script:"t-countries-data" }}
+<script>
+(function () {
+  var products = JSON.parse(document.getElementById("t-data").textContent);
+  var countries = JSON.parse(document.getElementById("t-countries-data").textContent);
+  var showCost = {{ show_cost|yesno:"true,false" }};
+  var country = countries.length ? countries[0].code : "UG";
+  var payment = "cash", cart = {}, openId = null;
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function money(n) { return Number(n).toLocaleString(); }
+  function cur() { var c = countries.filter(function (x) { return x.code === country; })[0]; return c ? c.currency : ""; }
+
+  function renderProducts() {
+    var q = $("t-search").value.trim().toLowerCase(), box = $("t-products"), shown = 0;
+    box.innerHTML = "";
+    products.forEach(function (p) {
+      if (!p.prices[country] || (q && p.name.toLowerCase().indexOf(q) < 0)) return;
+      shown++;
+      var card = el("button", "t-p" + (openId === p.id ? " open" : ""));
+      card.type = "button";
+      if (p.photo) { var img = el("img"); img.src = p.photo; img.alt = ""; img.loading = "lazy"; card.appendChild(img); } else card.appendChild(el("div", "ph"));
+      card.appendChild(el("span", null, p.name));
+      card.appendChild(el("small", null, cur() + " " + money(p.prices[country].price)));
+      card.onclick = function () { openId = openId === p.id ? null : p.id; renderProducts(); };
+      box.appendChild(card);
+      if (openId === p.id) {
+        var row = el("div", "t-sizes");
+        p.sizes.forEach(function (s) {
+          var b = el("button", "t-size", s.label); b.type = "button";
+          b.appendChild(el("small", null, s.stock + " left"));
+          b.onclick = function () { addLine(p, s); };
+          row.appendChild(b);
+        });
+        box.appendChild(row);
+      }
+    });
+    $("t-none").hidden = shown > 0;
+  }
+
+  function addLine(p, s) {
+    var l = cart[s.id];
+    if (l) { if (l.qty < s.stock) l.qty++; }
+    else { var pr = p.prices[country]; cart[s.id] = { id: s.id, name: p.name, size: s.label, qty: 1, stock: s.stock, price: pr.price, list: pr.price, cost: pr.cost || 0 }; }
+    renderCart();
+  }
+
+  function renderCart() {
+    var box = $("t-lines"), ids = Object.keys(cart), total = 0, profit = 0, unknown = false;
+    box.innerHTML = "";
+    if (!ids.length) box.appendChild(el("p", "gx-hint", "Nothing added yet. Tap a shoe on the left."));
+    ids.forEach(function (id) {
+      var l = cart[id], row = el("div", "t-line"), left = el("div");
+      left.appendChild(el("b", null, l.name)); left.appendChild(el("small", null, "Size " + l.size));
+      row.appendChild(left);
+      var qty = el("div", "t-qty"), minus = el("button", null, "−"), plus = el("button", null, "+");
+      minus.type = plus.type = "button";
+      minus.onclick = function () { if (l.qty > 1) l.qty--; else delete cart[id]; renderCart(); };
+      plus.onclick = function () { if (l.qty < l.stock) l.qty++; renderCart(); };
+      qty.appendChild(minus); qty.appendChild(el("b", null, l.qty)); qty.appendChild(plus); row.appendChild(qty);
+      var price = el("input", "t-price"); price.type = "number"; price.min = 0; price.inputMode = "numeric"; price.value = l.price;
+      price.oninput = function () { l.price = parseInt(price.value || "0", 10) || 0; updateTotals(); warn.textContent = warnText(l); };
+      var lab = el("label", "gx-hint", "Price each"); lab.style.margin = "0"; row.appendChild(lab); row.appendChild(price);
+      var warn = el("div", "t-warn", warnText(l)); row.appendChild(warn);
+      box.appendChild(row);
+    });
+    updateTotals();
+  }
+  function warnText(l) { return showCost && l.cost && l.price < l.cost ? "⚠ Below what you paid (" + money(l.cost) + "). You will lose money on this pair." : ""; }
+  function updateTotals() {
+    var total = 0, profit = 0, unknown = false;
+    Object.keys(cart).forEach(function (id) { var l = cart[id]; total += l.price * l.qty; if (l.cost) profit += (l.price - l.cost) * l.qty; else unknown = true; });
+    $("t-total").textContent = cur() + " " + money(total);
+    var p = $("t-profit");
+    if (p) p.textContent = Object.keys(cart).length ? (unknown ? "Profit unknown: a cost price is missing." : "Profit on this sale: " + cur() + " " + money(profit)) : "";
+    $("t-go").disabled = !Object.keys(cart).length;
+  }
+
+  $("t-search").addEventListener("input", renderProducts);
+  document.querySelectorAll("#t-pay a").forEach(function (a) { a.onclick = function () {
+    document.querySelectorAll("#t-pay a").forEach(function (x) { x.classList.remove("on"); }); a.classList.add("on"); payment = a.dataset.p; }; });
+  document.querySelectorAll("#t-countries a").forEach(function (a) { a.onclick = function () {
+    document.querySelectorAll("#t-countries a").forEach(function (x) { x.classList.remove("on"); }); a.classList.add("on");
+    country = a.dataset.c; cart = {}; openId = null; renderProducts(); renderCart(); }; });
+
+  $("t-go").onclick = function () {
+    var btn = $("t-go"), err = $("t-error"); err.hidden = true; btn.disabled = true; btn.textContent = "Saving…";
+    var body = { country: country, payment_method: payment, customer_name: $("t-name").value, phone: $("t-phone").value, date: $("t-date").value,
+      items: Object.keys(cart).map(function (id) { return { variant: id, qty: cart[id].qty, price: cart[id].price }; }) };
+    fetch("{% url 'dashboard:sell_submit' %}", { method: "POST", headers: { "Content-Type": "application/json", "X-CSRFToken": "{{ csrf_token }}" }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        btn.textContent = "Record sale";
+        if (!res.ok) { err.textContent = res.j.error || "Could not save the sale."; err.hidden = false; btn.disabled = false; return; }
+        $("t-done-text").textContent = res.j.reference + " · " + res.j.total; $("t-receipt").href = res.j.receipt; $("t-done").hidden = false;
+      }).catch(function () { btn.textContent = "Record sale"; btn.disabled = false; err.textContent = "No connection. Nothing was saved. Try again."; err.hidden = false; });
+  };
+  renderProducts(); renderCart();
+})();
+</script>
+{% endblock %}

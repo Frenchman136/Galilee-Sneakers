@@ -1,0 +1,14 @@
+[Unit]
+Description=Galilee Sneakers (gunicorn)
+After=network.target postgresql.service
+
+[Service]
+User=galilee
+Group=galilee
+WorkingDirectory=/srv/galilee/app
+ExecStart=/srv/galilee/venv/bin/gunicorn config.wsgi --bind 127.0.0.1:8000 --workers 3 --timeout 60 --access-logfile - --error-logfile -
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

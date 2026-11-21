@@ -1,0 +1,21 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<div style="max-width:520px;margin:0 auto;padding:8px 0">
+  <p style="margin-bottom:16px;opacity:.7">Sold a pair in the shop? Record it here and the stock goes down straight away.</p>
+  <form method="post" style="display:grid;gap:14px">
+    {% csrf_token %}
+    <label>Which shoe and size
+      <select name="variant" required style="width:100%;padding:10px;border-radius:10px;border:1px solid #d2d2d7">
+        {% for v in variants %}<option value="{{ v.pk }}">{{ v.product.name }} - {{ v.size_label }}{% if v.color %} ({{ v.color }}){% endif %} - {{ v.stock }} left</option>{% endfor %}
+      </select></label>
+    <label>How many <input type="number" name="quantity" value="1" min="1" style="width:100%;padding:10px;border-radius:10px;border:1px solid #d2d2d7"></label>
+    <label>Shop country (for the currency)
+      <select name="country" style="width:100%;padding:10px;border-radius:10px;border:1px solid #d2d2d7">{% for c in countries %}<option value="{{ c.pk }}">{{ c.name }} ({{ c.currency_code }})</option>{% endfor %}</select></label>
+    <label>Paid by
+      <select name="payment_method" style="width:100%;padding:10px;border-radius:10px;border:1px solid #d2d2d7">
+        <option value="cash">Cash</option><option value="mtn_momo">MTN Mobile Money</option><option value="airtel_money">Airtel Money</option><option value="mpesa">M-Pesa</option><option value="card">Card</option></select></label>
+    <label>Customer name (optional) <input name="customer_name" style="width:100%;padding:10px;border-radius:10px;border:1px solid #d2d2d7"></label>
+    <button type="submit" style="padding:12px;border-radius:12px;background:#0071e3;color:#fff;font-weight:600;border:0">Record sale</button>
+  </form>
+</div>
+{% endblock %}

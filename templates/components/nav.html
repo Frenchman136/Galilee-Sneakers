@@ -1,0 +1,33 @@
+{% load shop_tags %}
+<header class="nav" id="nav">
+  <div class="wrap flex h-14 items-center justify-between gap-2 md:h-[60px]">
+    <div class="flex items-center gap-1">
+      <button class="icon-btn md:hidden" data-open="menu-sheet" aria-label="Menu">{% include "components/icon.html" with name="menu" %}</button>
+      <a href="{% url 'catalog:home' cc %}" class="px-1 text-[19px] font-semibold tracking-tight">{{ site.shop_name }}</a>
+    </div>
+    <nav class="hidden items-center gap-7 text-[14px] md:flex" aria-label="Main">
+      <a href="{% url 'catalog:shop' cc %}" class="text-ink/80 transition hover:text-ink">All shoes</a>
+      {% for c in nav_categories %}<a href="{% url 'catalog:category' cc c.slug %}" class="text-ink/80 transition hover:text-ink">{{ c.name }}</a>{% endfor %}
+      <a href="{% url 'tracking:lookup' %}" class="text-ink/80 transition hover:text-ink">Track order</a>
+    </nav>
+    <div class="flex items-center">
+      <details class="relative">
+        <summary class="icon-btn list-none cursor-pointer text-[13px] font-semibold" aria-label="Country">{{ cc|upper }}</summary>
+        <div class="absolute right-0 mt-2 w-44 rounded-2xl bg-white p-2 shadow-lift">
+          {% for c in countries %}<a href="{% url 'catalog:home' c.code_lower %}" class="block rounded-xl px-3 py-2 text-[14px] hover:bg-surface">{{ c.name }} <span class="text-muted">{{ c.currency_code }}</span></a>{% endfor %}
+        </div>
+      </details>
+      <a href="{% url 'catalog:shop' cc %}?focus=search" class="icon-btn" aria-label="Search">{% include "components/icon.html" with name="search" %}</a>
+      <button class="icon-btn" data-open="cart-drawer" aria-label="Open bag">{% include "components/icon.html" with name="bag" %}<span class="badge-count hidden" id="bag-count">0</span></button>
+    </div>
+  </div>
+</header>
+<div class="overlay" id="overlay" data-close-all></div>
+<aside class="sheet sheet-bottom" id="menu-sheet" aria-label="Menu" role="dialog" aria-modal="true">
+  <div class="grabber"></div>
+  <ul class="space-y-1 text-[22px] font-semibold tracking-tight">
+    <li><a class="block py-3" href="{% url 'catalog:shop' cc %}">All shoes</a></li>
+    {% for c in nav_categories %}<li><a class="block py-3" href="{% url 'catalog:category' cc c.slug %}">{{ c.name }}</a></li>{% endfor %}
+    <li><a class="block py-3" href="{% url 'tracking:lookup' %}">Track your order</a></li>
+  </ul>
+</aside>

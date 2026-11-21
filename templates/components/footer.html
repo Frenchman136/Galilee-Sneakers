@@ -1,0 +1,36 @@
+{% load shop_tags %}
+<footer class="mt-10 bg-surface">
+  <div class="wrap py-12 md:py-16">
+    <div class="grid gap-10 md:grid-cols-4">
+      <div class="md:col-span-2">
+        <p class="text-[19px] font-semibold">{{ site.shop_name }}</p>
+        <p class="mt-2 max-w-sm text-[14px] text-muted">{{ site.tagline }}</p>
+        {% if whatsapp_number %}<a class="btn btn-ghost mt-5 !bg-white" href="{% wa_link whatsapp_number 'Hi! I have a question about your shoes.' %}" target="_blank" rel="noopener">{% include "components/icon.html" with name="whatsapp" %} Chat on WhatsApp</a>{% endif %}
+        <div class="social" aria-label="Follow us">
+          {% if site.instagram_url %}<a href="{{ site.instagram_url }}" target="_blank" rel="noopener" aria-label="Instagram">{% include "components/icon.html" with name="instagram" %}</a>{% else %}<span aria-label="Instagram">{% include "components/icon.html" with name="instagram" %}</span>{% endif %}
+          {% if site.tiktok_url %}<a href="{{ site.tiktok_url }}" target="_blank" rel="noopener" aria-label="TikTok">{% include "components/icon.html" with name="tiktok" %}</a>{% else %}<span aria-label="TikTok">{% include "components/icon.html" with name="tiktok" %}</span>{% endif %}
+          {% if site.facebook_url %}<a href="{{ site.facebook_url }}" target="_blank" rel="noopener" aria-label="Facebook">{% include "components/icon.html" with name="facebook" %}</a>{% endif %}
+        </div>
+      </div>
+      <div class="text-[14px]">
+        <p class="eyebrow mb-3">Shop</p>
+        <ul class="space-y-2"><li><a class="hover:underline" href="{% url 'catalog:shop' cc %}">All shoes</a></li>
+        {% for c in nav_categories %}<li><a class="hover:underline" href="{% url 'catalog:category' cc c.slug %}">{{ c.name }}</a></li>{% endfor %}
+        <li><a class="hover:underline" href="{% url 'tracking:lookup' %}">Track an order</a></li></ul>
+      </div>
+      <div class="text-[14px]">
+        <p class="eyebrow mb-3">Help</p>
+        <ul class="space-y-2">
+          <li><a class="hover:underline" href="{% url 'core:page' cc 'delivery' %}">Delivery</a></li>
+          <li><a class="hover:underline" href="{% url 'core:page' cc 'returns' %}">Returns</a></li>
+          <li><a class="hover:underline" href="{% url 'core:page' cc 'about' %}">About us</a></li>
+          <li><a class="hover:underline" href="{% url 'core:page' cc 'privacy' %}">Privacy</a></li>
+          <li><a class="hover:underline" href="{% url 'core:page' cc 'terms' %}">Terms</a></li>
+        </ul>
+        {% if site.phone %}<p class="mt-4 text-muted">{{ site.phone }}</p>{% endif %}
+        {% if site.address %}<p class="text-muted">{{ site.address }}</p>{% endif %}
+      </div>
+    </div>
+    <p class="mt-10 border-t border-line pt-6 text-[12px] text-muted">&copy; {% now "Y" %} {{ site.shop_name }}. Prices in {{ currency }}.</p>
+  </div>
+</footer>

@@ -1,0 +1,14 @@
+# Optional: a PostgreSQL database on your own computer, so testing matches the live server.
+#   docker compose up -d
+# then put this in your .env:   DATABASE_URL=postgres://galilee:galilee@localhost:5432/galilee
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: galilee
+      POSTGRES_PASSWORD: galilee
+      POSTGRES_DB: galilee
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+volumes:
+  pgdata:

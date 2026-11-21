@@ -1,0 +1,20 @@
+{% load shop_tags %}
+<article class="pcard group reveal">
+  <a href="{% url 'catalog:product' cc product.slug %}" class="block pressable" aria-label="{{ product.name }}">
+    <div class="pimg shimmer" style="background-color:{{ product.primary_image.placeholder_color|default:'#f5f5f7' }}">
+      {% pimg product.primary_image sizes="(min-width:1024px) 280px, 46vw" widths="400,800" css="main-img" eager=eager %}
+      {% if product.hover_image %}{% pimg product.hover_image sizes="(min-width:1024px) 280px, 46vw" widths="400,800" css="hover-img" %}{% endif %}
+      <div class="absolute left-3 top-3 flex gap-1.5">
+        {% if product.is_sold_out %}<span class="badge">Sold out</span>{% elif product.is_on_sale %}<span class="badge !bg-bad !text-white">Sale</span>{% elif product.is_new_arrival %}<span class="badge">New</span>{% endif %}
+      </div>
+    </div>
+    <div class="px-1 pt-3">
+      <p class="text-[12px] text-muted">{{ product.brand.name|default:"" }}</p>
+      <h3 class="text-[15px] font-medium leading-snug tracking-tight">{{ product.name }}</h3>
+      <p class="mt-1 text-[14px]">
+        {% if product.is_on_sale %}<span class="font-semibold">{{ product.p_sale|money:currency }}</span> <s class="text-muted">{{ product.p_price|money:currency }}</s>
+        {% else %}<span class="{% if product.is_sold_out %}text-muted{% endif %}">{{ product.p_price|money:currency }}</span>{% endif %}
+      </p>
+    </div>
+  </a>
+</article>

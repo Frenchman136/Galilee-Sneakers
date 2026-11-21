@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <defs>
+    <path id="top" d="M 60,200 A 140,140 0 0 1 340,200"/>
+    <path id="bottom" d="M 52,200 A 148,148 0 0 0 348,200"/>
+  </defs>
+  <g transform="rotate(-9 200 200)" fill="none" stroke="#1b3a8a" opacity="0.92">
+    <circle cx="200" cy="200" r="186" stroke-width="7"/>
+    <circle cx="200" cy="200" r="172" stroke-width="2.5"/>
+    <circle cx="200" cy="200" r="104" stroke-width="3"/>
+    <g fill="#1b3a8a" stroke="none" font-family="Helvetica, Arial, sans-serif" font-weight="800">
+      <text font-size="34" letter-spacing="5"><textPath href="#top" startOffset="50%" text-anchor="middle">GALILEE SNEAKERS</textPath></text>
+      <text font-size="25" letter-spacing="4" dy="4"><textPath href="#bottom" startOffset="50%" text-anchor="middle">KAMPALA · UGANDA</textPath></text>
+      <circle cx="46" cy="200" r="6"/><circle cx="354" cy="200" r="6"/>
+      <text x="200" y="232" text-anchor="middle" font-size="96">G</text>
+      <text x="200" y="266" text-anchor="middle" font-size="13" letter-spacing="2">OFFICIAL STAMP</text>
+      <text x="200" y="146" text-anchor="middle" font-size="13" letter-spacing="1">+256 741 408191</text>
+    </g>
+  </g>
+</svg>

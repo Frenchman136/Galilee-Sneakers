@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% load shop_tags %}
+{% block title %}{{ site.shop_name }} - Everyday shoes for {{ country_obj.name }}{% endblock %}
+{% block content %}
+{% if hero %}
+{% with img=hero.primary_image %}
+<section class="relative overflow-hidden" style="background:radial-gradient(120% 90% at 70% 40%,#26262b 0%,#0b0b0d 70%)">
+  <div class="wrap grid items-center gap-2 pt-12 md:min-h-[640px] md:grid-cols-2 md:gap-10 md:py-0">
+    <div class="relative z-10 text-center md:text-left {% if True %}text-white{% else %}text-ink{% endif %}">
+      <p class="eyebrow reveal {% if True %}!text-white/70{% endif %}">New in {{ country_obj.name }}</p>
+      <h1 class="h-xl reveal mt-3">{{ hero.name }}</h1>
+      <p class="reveal mx-auto mt-4 max-w-md text-[17px] md:mx-0 md:text-[19px] {% if True %}text-white/75{% else %}text-muted{% endif %}">{{ hero.description|truncatechars:110 }}</p>
+      <p class="reveal mt-3 text-[15px] {% if True %}text-white/75{% endif %}">From {{ hero.p_sale|default:hero.p_price|money:currency }}</p>
+      <div class="reveal mt-7 flex flex-wrap justify-center gap-3 md:justify-start">
+        <a class="btn {% if True %}btn-light{% else %}btn-dark{% endif %}" href="{% url 'catalog:product' cc hero.slug %}">Buy now</a>
+        <a class="btn {% if True %}!bg-white/15 text-white hover:!bg-white/25{% else %}btn-ghost{% endif %}" href="{% url 'catalog:shop' cc %}">Shop all</a>
+      </div>
+    </div>
+    <div class="relative mx-auto mb-10 w-full max-w-[520px] overflow-hidden rounded-card shadow-lift md:my-12 md:max-w-none" data-parallax>
+      {% pimg img sizes="(min-width:768px) 560px, 100vw" widths="800,1200" eager=True alt=hero.name css="w-full" %}
+    </div>
+  </div>
+</section>
+{% endwith %}
+{% endif %}
+
+{% if home_categories %}
+<section class="section">
+  <div class="wrap">
+    <h2 class="h-lg reveal">Shop by type.</h2>
+    <div class="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5">
+      {% for item in home_categories %}
+      <a href="{% url 'catalog:category' cc item.category.slug %}" class="reveal card group relative block aspect-[4/5] pressable">
+        {% pimg item.image sizes="(min-width:768px) 280px, 46vw" widths="400,800" css="absolute inset-0 h-full w-full object-cover transition duration-700 ease-apple group-hover:scale-105" %}
+        <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-4 text-white"><p class="text-[18px] font-semibold">{{ item.category.name }}</p><p class="text-[13px] text-white/75">{{ item.count }} style{{ item.count|pluralize }}</p></div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="pb-14 md:pb-24">
+  <div class="wrap">
+    <div class="flex items-end justify-between"><h2 class="h-lg reveal">New arrivals.</h2><a class="link hidden text-[15px] md:inline" href="{% url 'catalog:shop' cc %}?new=1">See all</a></div>
+  </div>
+  <div class="no-scrollbar mt-8 flex snap-x gap-4 overflow-x-auto px-5 md:mx-auto md:max-w-[1180px] md:grid md:grid-cols-4 md:gap-6 md:overflow-visible md:px-8">
+    {% for product in new_arrivals|slice:":8" %}<div class="w-[62vw] max-w-[280px] shrink-0 snap-start md:w-auto md:max-w-none">{% include "components/product_card.html" %}</div>{% endfor %}
+  </div>
+</section>
+
+{% if featured %}
+{% with img=featured.primary_image %}
+<section class="bg-black text-white" style="background:#1d1d1f">
+  <div class="wrap grid items-center gap-8 py-14 md:grid-cols-2 md:py-24">
+    <div class="order-2 md:order-1">
+      <p class="eyebrow reveal !text-white/60">Featured</p>
+      <h2 class="h-lg reveal mt-3">{{ featured.name }}</h2>
+      <p class="reveal mt-4 max-w-md text-[17px] text-white/70">{{ featured.description|truncatechars:150 }}</p>
+      <a class="btn btn-light reveal mt-7" href="{% url 'catalog:product' cc featured.slug %}">See details {% include "components/icon.html" with name="arrow" %}</a>
+    </div>
+    <div class="order-1 mx-auto w-full max-w-[520px] overflow-hidden rounded-card md:order-2" data-parallax>{% pimg img sizes="(min-width:768px) 520px, 100vw" widths="800,1200" alt=featured.name css="w-full" %}</div>
+  </div>
+</section>
+{% endwith %}
+{% endif %}
+
+{% if brand_names %}
+<section class="section !pb-6">
+  <div class="wrap reveal text-center"><p class="eyebrow">Brands we carry</p>
+    <p class="mt-4 flex flex-wrap justify-center gap-x-8 gap-y-2 text-[22px] font-semibold tracking-tight text-ink/80 md:text-[28px]">{% for b in brand_names %}<span>{{ b }}</span>{% endfor %}</p></div>
+</section>
+{% endif %}
+
+<section class="section">
+  <div class="wrap grid gap-5 md:grid-cols-3">
+    <div class="reveal card p-7"><div class="text-accent">{% include "components/icon.html" with name="truck" %}</div><h3 class="h-md mt-4 !text-[20px]">Delivered to you</h3><p class="mt-2 text-[15px] text-muted">Rider delivery in {% for z in zones|slice:":1" %}{{ z.name }}{% endfor %} and courier to other towns.{% if country_obj.free_delivery_threshold %} Free over {{ country_obj.free_delivery_threshold|money:currency }}.{% endif %}</p></div>
+    <div class="reveal card p-7"><div class="text-accent">{% include "components/icon.html" with name="shield" %}</div><h3 class="h-md mt-4 !text-[20px]">Pay your way</h3><p class="mt-2 text-[15px] text-muted">{% for key, label in country_obj.payment_method_choices %}{{ label }}{% if not forloop.last %}, {% endif %}{% endfor %}.</p></div>
+    <div class="reveal card p-7"><div class="text-accent">{% include "components/icon.html" with name="swap" %}</div><h3 class="h-md mt-4 !text-[20px]">Easy size swaps</h3><p class="mt-2 text-[15px] text-muted">Wrong size? Tell us within 7 days and we will help you swap.</p></div>
+  </div>
+</section>
+
+{% if whatsapp_number %}
+<section class="pb-14 md:pb-24"><div class="wrap">
+  <div class="reveal card flex flex-col items-start justify-between gap-5 p-8 md:flex-row md:items-center md:p-12">
+    <div><h2 class="h-md">Not sure about your size?</h2><p class="mt-1 text-muted">Message us on WhatsApp and we will help you pick.</p></div>
+    <a class="btn btn-dark" href="{% wa_link whatsapp_number 'Hi! Can you help me choose a size?' %}" target="_blank" rel="noopener">{% include "components/icon.html" with name="whatsapp" %} Chat with us</a>
+  </div></div></section>
+{% endif %}
+{% endblock %}

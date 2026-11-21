@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Receipt {{ order.reference }}</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f2f4;font-family:Inter,system-ui,Helvetica,Arial,sans-serif;color:#1d1d1f}
+.sheet{max-width:420px;margin:24px auto;background:#fff;padding:26px 26px 22px;border-radius:14px;box-shadow:0 6px 30px rgba(0,0,0,.08)}
+.logo{display:block;height:46px;margin:0 auto 10px}.c{text-align:center}.mute{color:#6e6e73;font-size:12px;line-height:1.5}
+hr{border:0;border-top:1px dashed #c7c7cc;margin:14px 0}
+table{width:100%;border-collapse:collapse;font-size:13.5px}td{padding:5px 0;vertical-align:top}td.r{text-align:right;white-space:nowrap}
+.tot td{font-size:17px;font-weight:700;padding-top:10px;border-top:2px solid #1d1d1f}
+.foot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:12px}.sig{font-size:11px;color:#6e6e73;border-top:1px solid #8e8e93;width:150px;padding-top:4px;text-align:center}
+.stamp{height:104px;opacity:.92}
+.bar{max-width:420px;margin:18px auto 0;display:flex;gap:8px;justify-content:center}
+.bar button{padding:11px 20px;border-radius:12px;border:0;background:#0071e3;color:#fff;font-size:15px;font-weight:600;cursor:pointer}.bar a{padding:11px 16px;color:#0071e3;text-decoration:none;font-size:15px}
+@media print{body{background:#fff}.sheet{box-shadow:none;margin:0 auto;border-radius:0}.bar{display:none}}
+</style></head><body>
+<div class="bar"><button onclick="window.print()">Print / Save as PDF</button><a href="javascript:window.close()">Close</a></div>
+<div class="sheet">
+  <img class="logo" src="{{ logo }}" alt="{{ site.shop_name }}">
+  <p class="c mute">{% if site.address %}{{ site.address }}<br>{% endif %}{{ site.phone }}{% if site.email %} · {{ site.email }}{% endif %}</p>
+  <hr>
+  <table><tr><td>Receipt</td><td class="r"><b>{{ order.reference }}</b></td></tr>
+  <tr><td>Date</td><td class="r">{{ order.created_at|date:"d M Y, H:i" }}</td></tr>
+  {% if order.customer_name and order.customer_name != "Walk-in customer" %}<tr><td>Customer</td><td class="r">{{ order.customer_name }}</td></tr>{% endif %}
+  <tr><td>Paid by</td><td class="r">{{ order.payment_method_label }}</td></tr></table>
+  <hr>
+  <table>{% for i in order.items.all %}
+    <tr><td>{{ i.product_name }}<br><span class="mute">Size {{ i.size }} · {{ i.quantity }} × {{ i.unit_price|floatformat:"0g" }}</span></td><td class="r">{{ i.line_total|floatformat:"0g" }}</td></tr>{% endfor %}
+    <tr class="tot"><td>Total</td><td class="r">{{ order.currency }} {{ order.total|floatformat:"0g" }}</td></tr></table>
+  {% if order.status == "cancelled" %}<p class="c" style="color:#d70015;font-weight:700;margin:12px 0 0">SALE CANCELLED</p>{% endif %}
+  <hr>
+  <p class="c mute">{{ site.receipt_footer }}</p>
+  <div class="foot"><div class="sig">Signature</div><img class="stamp" src="{{ stamp }}" alt="Shop stamp"></div>
+</div>
+</body></html>

@@ -1,0 +1,12 @@
+Django>=5.2,<5.3
+djangorestframework>=3.16
+django-storages[s3]>=1.14.4
+boto3>=1.35
+Pillow>=11.0
+dj-database-url>=2.3
+psycopg[binary]>=3.2
+python-dotenv>=1.0
+whitenoise>=6.8
+gunicorn>=23.0
+django-unfold>=0.110,<1.0
+reportlab>=4.2
