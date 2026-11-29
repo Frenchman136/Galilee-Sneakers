@@ -1,35 +1,127 @@
 {% extends "base.html" %}
 {% load shop_tags %}
 {% block title %}Track your order - {{ site.shop_name }}{% endblock %}
+
 {% block content %}
-<div class="wrap max-w-xl py-12 md:py-20">
-{% if order %}
-  <p class="eyebrow">Order {{ order.reference }}</p>
-  <h1 class="h-lg mt-2">{% if order.status == "cancelled" %}Cancelled{% elif order.status == "delivered" %}Delivered{% else %}{{ order.get_status_display }}{% endif %}</h1>
-  <p class="mt-2 text-muted">{% if order.delivery_estimate %}Estimated delivery: {{ order.delivery_estimate }} ({{ order.delivery_zone_name }}).{% endif %}</p>
-  <ol class="mt-10 space-y-0" id="timeline">
-    {% for s in steps %}
-    <li class="relative flex gap-4 pb-8 last:pb-0 step-{{ s.state }}">
-      {% if not forloop.last %}<span class="absolute left-[13px] top-7 h-[calc(100%-1.75rem)] w-0.5 {% if s.state == 'done' %}bg-good{% else %}bg-line{% endif %}"></span>{% endif %}
-      <span class="timeline-dot relative z-10">{% if s.state == 'done' %}{% include "components/icon.html" with name="check" %}{% endif %}</span>
-      <div><p class="text-[16px] font-medium {% if s.state == 'todo' %}text-muted{% endif %}">{{ s.label }}</p>{% if s.at %}<p class="text-[13px] text-muted">{{ s.at|date:"j M, g:i a" }}</p>{% endif %}{% if s.note and s.note != "Demo" %}<p class="mt-1 text-[14px] text-ink/80">{{ s.note }}</p>{% endif %}</div>
-    </li>{% endfor %}
-  </ol>
-  {% if order.delivery.rider_name %}<div class="card mt-8 p-5 text-[15px]"><p class="eyebrow">Your rider</p><p class="mt-1 font-medium">{{ order.delivery.rider_name }}</p>{% if order.delivery.rider_phone %}<a class="link" href="tel:{{ order.delivery.rider_phone }}">{{ order.delivery.rider_phone }}</a>{% endif %}</div>{% endif %}
-  {% if order.delivery.courier_name %}<div class="card mt-8 p-5 text-[15px]"><p class="eyebrow">Courier</p><p class="mt-1 font-medium">{{ order.delivery.courier_name }} {{ order.delivery.courier_tracking_number }}</p>{% if order.delivery.courier_tracking_url %}<a class="link" href="{{ order.delivery.courier_tracking_url }}" target="_blank" rel="noopener">Track with the courier</a>{% endif %}</div>{% endif %}
-  <div class="card mt-8 p-5"><ul class="divide-y divide-line">{% for i in items %}<li class="flex justify-between gap-3 py-2.5 text-[15px]"><span>{{ i.product_name }} <span class="text-muted">&middot; {{ i.size }} &times; {{ i.quantity }}</span></span><span>{{ i.line_total|money:order.currency }}</span></li>{% endfor %}</ul>
-    <p class="mt-3 flex justify-between border-t border-line pt-3 font-semibold"><span>Total</span><span>{{ order.total|money:order.currency }}</span></p>
-    {% if order.is_cod and order.status != "delivered" %}<p class="mt-1 flex justify-between text-[14px] text-muted"><span>Pay at the door</span><span>{{ order.balance_on_delivery|money:order.currency }}</span></p>{% endif %}</div>
-  {% if whatsapp_number %}<a class="btn btn-ghost mt-6 w-full" href="{% wa_link whatsapp_number 'Hi, about order '|add:order.reference %}" target="_blank" rel="noopener">{% include "components/icon.html" with name="whatsapp" %} Ask about this order</a>{% endif %}
-{% else %}
-  <h1 class="h-lg">Track your order.</h1>
-  <p class="mt-3 text-muted">Enter the order number from your SMS and the phone number you used.</p>
-  <form method="post" class="mt-8 space-y-4">{% csrf_token %}
-    <div><label class="label" for="ref">Order number</label><input class="field uppercase" id="ref" name="reference" placeholder="SS-20260101-ABCDE" required autocapitalize="characters" autocomplete="off"></div>
-    <div><label class="label" for="ph">Phone number</label><input class="field" id="ph" name="phone" type="tel" inputmode="tel" required></div>
-    {% if error %}<p class="err" role="alert">{{ error }}</p>{% endif %}
-    <button class="btn btn-dark w-full" type="submit">Find my order</button>
-  </form>
-{% endif %}
-</div>
+  <div class="wrap max-w-xl py-12 md:py-20">
+  {% if order %}
+    <p class="eyebrow">Order {{ order.reference }}</p>
+    <h1 class="h-lg mt-2">
+      {% if order.status == "cancelled" %}Cancelled
+      {% elif order.status == "delivered" %}Delivered
+      {% else %}{{ order.get_status_display }}
+      {% endif %}
+    </h1>
+    
+    <p class="mt-2 text-muted">
+      {% if order.delivery_estimate %}
+        Estimated delivery: {{ order.delivery_estimate }}
+        ({{ order.delivery_zone_name }}).
+      {% endif %}
+    </p>
+
+    <ol class="mt-10 space-y-0" id="timeline">
+      {% for s in steps %}
+        <li class="relative flex gap-4 pb-8 last:pb-0 step-{{ s.state }}">
+          {% if not forloop.last %}
+            <span class="absolute left-[13px] top-7 h-[calc(100%-1.75rem)] w-0.5 {% if s.state == 'done' %}bg-good{% else %}bg-line{% endif %}"></span>
+          {% endif %}
+          <span class="timeline-dot relative z-10">
+            {% if s.state == 'done' %}
+              {% include "components/icon.html" with name="check" %}
+            {% endif %}
+          </span>
+          <div>
+            <p class="text-[16px] font-medium {% if s.state == 'todo' %}text-muted{% endif %}">
+              {{ s.label }}
+            </p>
+            {% if s.at %}
+              <p class="text-[13px] text-muted">{{ s.at|date:"j M, g:i a" }}</p>
+            {% endif %}
+
+            {% if s.note and s.note != "Demo" %}
+              <p class="mt-1 text-[14px] text-ink/80">{{ s.note }}</p>
+            {% endif %}
+          </div>
+        </li>
+      {% endfor %}
+    </ol>
+
+    {% if order.delivery.rider_name %}
+      <div class="card mt-8 p-5 text-[15px]">
+        <p class="eyebrow">Your rider</p>
+        <p class="mt-1 font-medium">{{ order.delivery.rider_name }}</p>
+        {% if order.delivery.rider_phone %}
+          <a class="link" href="tel:{{ order.delivery.rider_phone }}">{{ order.delivery.rider_phone }}</a>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {% if order.delivery.courier_name %}
+      <div class="card mt-8 p-5 text-[15px]">
+        <p class="eyebrow">Courier</p>
+        <p class="mt-1 font-medium">{{ order.delivery.courier_name }} {{ order.delivery.courier_tracking_number }}</p>
+        {% if order.delivery.courier_tracking_url %}
+          <a class="link" href="{{ order.delivery.courier_tracking_url }}" target="_blank" rel="noopener">
+            Track with the courier
+          </a>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <div class="card mt-8 p-5">
+      <ul class="divide-y divide-line">
+        {% for i in items %}
+          <li class="flex justify-between gap-3 py-2.5 text-[15px]">
+            <span>{{ i.product_name }} 
+              <span class="text-muted">
+                &middot; {{ i.size }} &times; {{ i.quantity }}
+              </span>
+            </span>
+            <span>
+              {{ i.line_total|money:order.currency }}
+            </span>
+          </li>
+        {% endfor %}
+      </ul>
+
+      <p class="mt-3 flex justify-between border-t border-line pt-3 font-semibold">
+        <span>Total</span>
+        <span>{{ order.total|money:order.currency }}</span>
+      </p>
+      {% if order.is_cod and order.status != "delivered" %}
+        <p class="mt-1 flex justify-between text-[14px] text-muted">
+          <span>Pay at the door</span>
+          <span>{{ order.balance_on_delivery|money:order.currency }}</span>
+        </p>
+      {% endif %}
+    </div>
+
+    {% if whatsapp_number %}
+      <a class="btn btn-ghost mt-6 w-full" href="{% wa_link whatsapp_number 'Hi, about order '|add:order.reference %}" target="_blank" rel="noopener">
+        {% include "components/icon.html" with name="whatsapp" %} Ask about this order
+      </a>
+    {% endif %}
+
+  {% else %}
+    <h1 class="h-lg">Track your order.</h1>
+    <p class="mt-3 text-muted">Enter the order number from your SMS and the phone number you used.</p>
+    <form method="post" class="mt-8 space-y-4">{% csrf_token %}
+      <div>
+        <label class="label" for="ref">Order number</label>
+        <input class="field uppercase" id="ref" name="reference" placeholder="SS-20260101-ABCDE" required autocapitalize="characters" autocomplete="off">
+      </div>
+
+      <div>
+        <label class="label" for="ph">Phone number</label>
+        <input class="field" id="ph" name="phone" type="tel" inputmode="tel" required>
+      </div>
+
+      {% if error %}
+        <p class="err" role="alert">{{ error }}</p>
+      {% endif %}
+      <button class="btn btn-dark w-full" type="submit">Find my order</button>
+    </form>
+  {% endif %}
+  </div>
 {% endblock %}

@@ -1,3 +1,10 @@
 {% extends "base.html" %}
 {% block title %}{{ page.title }} - {{ site.shop_name }}{% endblock %}
-{% block content %}<div class="wrap max-w-2xl py-14 md:py-24"><h1 class="h-lg">{{ page.title }}</h1><div class="mt-6 whitespace-pre-line text-[17px] leading-relaxed text-ink/80">{{ page.body }}</div></div>{% endblock %}
+{% block content %}
+    <div class="wrap max-w-2xl py-14 md:py-24">
+        <h1 class="h-lg">{{ page.title }}</h1>
+        <div class="mt-6 whitespace-pre-line text-[17px] leading-relaxed text-ink/80">
+            {{ page.body }}
+        </div>
+    </div>
+{% endblock %}

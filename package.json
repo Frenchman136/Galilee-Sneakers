@@ -1,5 +1,5 @@
 {
-  "name": "sole-and-stride",
+  "name": "galilee-sneakers",
   "private": true,
   "scripts": {
     "build:css": "tailwindcss -c tailwind.config.js -i static/src/input.css -o static/css/site.css --minify",

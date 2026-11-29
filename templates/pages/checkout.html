@@ -4,15 +4,38 @@
 {% block content %}
 <div class="wrap py-8 md:py-14">
   <h1 class="h-lg">Checkout</h1>
-  {% if error %}<p class="mt-4 rounded-2xl bg-bad/10 p-4 text-[15px] text-bad" role="alert">{{ error }}</p>{% endif %}
+  {% if error %}
+    <p class="mt-4 rounded-2xl bg-bad/10 p-4 text-[15px] text-bad" role="alert">
+      {{ error }}
+    </p>
+  {% endif %}
   <form method="post" class="mt-8 grid gap-10 md:grid-cols-[1.2fr_1fr]" id="checkout-form" novalidate>
     {% csrf_token %}
     <div class="space-y-9">
       <section class="space-y-4">
         <h2 class="h-md !text-[20px]">Your details</h2>
-        <div><label class="label" for="id_customer_name">Full name</label><input class="field" id="id_customer_name" name="customer_name" value="{{ form.customer_name.value|default:'' }}" autocomplete="name" required>{% for e in form.customer_name.errors %}<p class="err">{{ e }}</p>{% endfor %}</div>
-        <div><label class="label" for="id_phone">Phone number</label><input class="field" id="id_phone" name="phone" type="tel" inputmode="tel" value="{{ form.phone.value|default:'' }}" placeholder="{% if country_obj.code == 'UG' %}0772 123 456{% else %}0712 345 678{% endif %}" autocomplete="tel" required>{% for e in form.phone.errors %}<p class="err">{{ e }}</p>{% endfor %}</div>
-        <div><label class="label" for="id_email">Email (optional)</label><input class="field" id="id_email" name="email" type="email" value="{{ form.email.value|default:'' }}" autocomplete="email">{% for e in form.email.errors %}<p class="err">{{ e }}</p>{% endfor %}</div>
+        <div>
+          <label class="label" for="id_customer_name">Full name</label>
+          <input class="field" id="id_customer_name" name="customer_name" value="{{ form.customer_name.value|default:'' }}" autocomplete="name" required>
+          {% for e in form.customer_name.errors %}
+            <p class="err">{{ e }}</p>
+          {% endfor %}
+        </div>
+
+        <div>
+          <label class="label" for="id_phone">Phone number</label>
+          <input class="field" id="id_phone" name="phone" type="tel" inputmode="tel" value="{{ form.phone.value|default:'' }}" placeholder="{% if country_obj.code == 'UG' %}0772 123 456{% else %}0712 345 678{% endif %}" autocomplete="tel" required>
+          {% for e in form.phone.errors %}
+            <p class="err">{{ e }}</p>
+          {% endfor %}
+        </div>
+        <div>
+          <label class="label" for="id_email">Email (optional)</label>
+          <input class="field" id="id_email" name="email" type="email" value="{{ form.email.value|default:'' }}" autocomplete="email">
+          {% for e in form.email.errors %}
+            <p class="err">{{ e }}</p>
+          {% endfor %}
+        </div>
       </section>
 
       <section class="space-y-4">
@@ -23,33 +46,84 @@
             <span class="flex items-center gap-3">{{ z.tag }}<span class="text-[15px] font-medium">{{ z.choice_label }}</span></span>
           </label>{% endfor %}
         </div>
-        {% for e in form.delivery_zone.errors %}<p class="err">{{ e }}</p>{% endfor %}
-        <div id="address-wrap"><label class="label" for="id_delivery_address">Address or landmark</label><textarea class="field" id="id_delivery_address" name="delivery_address" rows="2">{{ form.delivery_address.value|default:'' }}</textarea>{% for e in form.delivery_address.errors %}<p class="err">{{ e }}</p>{% endfor %}</div>
-        <div><label class="label" for="id_notes">Note for the rider (optional)</label><textarea class="field" id="id_notes" name="notes" rows="2">{{ form.notes.value|default:'' }}</textarea></div>
+        {% for e in form.delivery_zone.errors %}
+          <p class="err">{{ e }}</p>
+        {% endfor %}
+        <div id="address-wrap">
+          <label class="label" for="id_delivery_address">Address or landmark</label>
+          <textarea class="field" id="id_delivery_address" name="delivery_address" rows="2">
+            {{ form.delivery_address.value|default:'' }}
+          </textarea>
+          {% for e in form.delivery_address.errors %}
+            <p class="err">{{ e }}</p>
+          {% endfor %}
+        </div>
+        <div>
+          <label class="label" for="id_notes">Note for the rider (optional)</label>
+          <textarea class="field" id="id_notes" name="notes" rows="2">{{ form.notes.value|default:'' }}</textarea>
+        </div>
       </section>
 
       <section class="space-y-4">
         <h2 class="h-md !text-[20px]">Payment</h2>
         <div class="space-y-2">
           {% for p in form.payment_method %}
-          <label class="flex cursor-pointer items-center gap-3 rounded-2xl border border-line bg-white p-4 transition has-[:checked]:border-accent has-[:checked]:ring-4 has-[:checked]:ring-accent/15">{{ p.tag }}<span class="text-[15px] font-medium">{{ p.choice_label }}</span></label>{% endfor %}
+            <label class="flex cursor-pointer items-center gap-3 rounded-2xl border border-line bg-white p-4 transition has-[:checked]:border-accent has-[:checked]:ring-4 has-[:checked]:ring-accent/15">{{ p.tag }}
+              <span class="text-[15px] font-medium">{{ p.choice_label }}</span>
+            </label>
+          {% endfor %}
         </div>
-        {% for e in form.payment_method.errors %}<p class="err">{{ e }}</p>{% endfor %}
-        {% if deposit %}<p class="text-[13px] text-muted" id="cod-note" hidden>Cash on delivery needs a small deposit of {{ deposit|money:currency }} by Mobile Money to confirm your order. You pay the rest at the door.</p>{% endif %}
-        <div id="mm-wrap" hidden><label class="label" for="id_mobile_money_phone">Mobile Money number to pay from</label><input class="field" id="id_mobile_money_phone" name="mobile_money_phone" type="tel" inputmode="tel" value="{{ form.mobile_money_phone.value|default:'' }}" placeholder="Same as above if empty">{% for e in form.mobile_money_phone.errors %}<p class="err">{{ e }}</p>{% endfor %}</div>
+        {% for e in form.payment_method.errors %}
+          <p class="err">{{ e }}</p>
+        {% endfor %}
+        {% if deposit %}
+          <p class="text-[13px] text-muted" id="cod-note" hidden>Cash on delivery needs a small deposit of {{ deposit|money:currency }} by Mobile Money to confirm your order. You pay the rest at the door.</p>
+        {% endif %}
+        <div id="mm-wrap" hidden>
+          <label class="label" for="id_mobile_money_phone">Mobile Money number to pay from</label>
+          <input class="field" id="id_mobile_money_phone" name="mobile_money_phone" type="tel" inputmode="tel" value="{{ form.mobile_money_phone.value|default:'' }}" placeholder="Same as above if empty">
+          {% for e in form.mobile_money_phone.errors %}
+            <p class="err">{{ e }}</p>
+          {% endfor %}
+        </div>
       </section>
     </div>
 
-    <aside class="md:sticky md:top-20 md:self-start"><div class="card p-6">
+    <aside class="md:sticky md:top-20 md:self-start">
+      <div class="card p-6">
       <h2 class="h-md !text-[20px]">Summary</h2>
       <ul class="mt-4 divide-y divide-line">
-        {% for i in cart.items %}<li class="flex gap-3 py-3"><div class="h-16 w-16 shrink-0 overflow-hidden rounded-xl" style="background:{{ i.placeholder_color }}">{% if i.image %}<img src="{{ i.image }}" alt="" class="h-full w-full object-cover">{% endif %}</div>
-          <div class="min-w-0 flex-1 text-[14px]"><p class="truncate font-medium">{{ i.name }}</p><p class="text-muted">Size {{ i.size }} &middot; Qty {{ i.quantity }}</p>{% if i.problem %}<p class="text-bad">{{ i.problem }}</p>{% endif %}</div><p class="text-[14px] font-medium">{{ i.line_total|money:currency }}</p></li>{% endfor %}
+        {% for i in cart.items %}
+          <li class="flex gap-3 py-3">
+            <div class="h-16 w-16 shrink-0 overflow-hidden rounded-xl" style="background:{{ i.placeholder_color }}">
+              {% if i.image %}
+                <img src="{{ i.image }}" alt="" class="h-full w-full object-cover">
+              {% endif %}
+            </div>
+            <div class="min-w-0 flex-1 text-[14px]">
+              <p class="truncate font-medium">{{ i.name }}</p>
+              <p class="text-muted">Size {{ i.size }} &middot; Qty {{ i.quantity }}</p>
+              {% if i.problem %}
+                <p class="text-bad">{{ i.problem }}</p>
+              {% endif %}
+            </div>
+            <p class="text-[14px] font-medium">{{ i.line_total|money:currency }}</p>
+          </li>
+        {% endfor %}
       </ul>
       <dl class="mt-4 space-y-2 border-t border-line pt-4 text-[15px]">
-        <div class="flex justify-between"><dt class="text-muted">Subtotal</dt><dd id="sum-subtotal" data-v="{{ cart.subtotal }}">{{ cart.subtotal|money:currency }}</dd></div>
-        <div class="flex justify-between"><dt class="text-muted">Delivery</dt><dd id="sum-fee">-</dd></div>
-        <div class="flex justify-between border-t border-line pt-3 text-[18px] font-semibold"><dt>Total</dt><dd id="sum-total">{{ cart.subtotal|money:currency }}</dd></div>
+        <div class="flex justify-between">
+          <dt class="text-muted">Subtotal</dt>
+          <dd id="sum-subtotal" data-v="{{ cart.subtotal }}">{{ cart.subtotal|money:currency }}</dd>
+        </div>
+        <div class="flex justify-between">
+          <dt class="text-muted">Delivery</dt>
+          <dd id="sum-fee">-</dd>
+        </div>
+        <div class="flex justify-between border-t border-line pt-3 text-[18px] font-semibold">
+          <dt>Total</dt>
+          <dd id="sum-total">{{ cart.subtotal|money:currency }}</dd>
+        </div>
       </dl>
       <button class="btn btn-primary mt-6 w-full" type="submit" id="place-btn" {% if not cart.all_ok %}disabled{% endif %}>Place order</button>
       <p class="mt-3 text-center text-[12px] text-muted">No account needed. We send updates by SMS.</p>
@@ -57,5 +131,7 @@
   </form>
 </div>
 {{ zones_json|json_script:"zones-data" }}
-<script>window.CHECKOUT={threshold:{{ cart.free_delivery.threshold|default:0 }},deposit:{{ deposit|default:0 }},currency:"{{ currency }}"};</script>
+<script>
+  window.CHECKOUT={threshold:{{ cart.free_delivery.threshold|default:0 }},deposit:{{ deposit|default:0 }},currency:"{{ currency }}"};
+</script>
 {% endblock %}

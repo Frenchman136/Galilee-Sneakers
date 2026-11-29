@@ -1,4 +1,6 @@
-{% load static shop_tags %}<!doctype html>
+{% load static shop_tags %}
+
+<!DOCTYPE html>
 <html lang="en" class="no-js-yet">
 <head>
   <meta charset="utf-8">
@@ -10,18 +12,36 @@
   <meta property="og:title" content="{% block og_title %}{{ site.shop_name }}{% endblock %}">
   <meta property="og:description" content="{{ site.tagline }}">
   {% block head_extra %}{% endblock %}
-  <script>document.documentElement.className="js";window.__motionReady=false;setTimeout(function(){if(!window.__motionReady)document.documentElement.classList.add("reveal-all")},1800);</script>
+  <script>
+    document.documentElement.className="js";
+    window.__motionReady=false;
+    setTimeout ( 
+      function () {
+        if ( !window.__motionReady ) document.documentElement.classList.add("reveal-all")
+        } ,1800
+      );
+  </script>
   <link rel="preload" href="{% static 'fonts/inter-var.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
 </head>
+
 <body data-cc="{{ cc }}" data-currency="{{ currency }}" data-api="/api" class="min-h-screen flex flex-col">
-  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-full focus:bg-white focus:px-4 focus:py-2">Skip to content</a>
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-full focus:bg-white focus:px-4 focus:py-2">
+    Skip to content
+  </a>
+
   {% include "components/nav.html" %}
-  <main id="main" class="flex-1">{% block content %}{% endblock %}</main>
+  <main id="main" class="flex-1">
+    {% block content %}
+    {% endblock %}
+  </main>
+
   {% include "components/footer.html" %}
   {% include "components/cart_drawer.html" %}
+
   <div id="toast-root" aria-live="polite"></div>
   {% block sheets %}{% endblock %}
+  
   <script src="{% static 'js/vendor/motion.js' %}" defer></script>
   <script src="{% static 'js/app.js' %}" defer></script>
   {% block scripts %}{% endblock %}

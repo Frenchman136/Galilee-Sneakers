@@ -1,12 +1,19 @@
 <aside class="sheet sheet-right" id="cart-drawer" role="dialog" aria-modal="true" aria-label="Your bag">
   <div class="flex items-center justify-between px-6 pb-3 pt-5">
     <h2 class="h-md">Your bag</h2>
-    <button class="icon-btn" data-close-all aria-label="Close bag">{% include "components/icon.html" with name="close" %}</button>
+    <button class="icon-btn" data-close-all aria-label="Close bag">
+      {% include "components/icon.html" with name="close" %}
+    </button>
   </div>
-  <div class="flex-1 overflow-y-auto px-6" id="cart-body"><p class="py-10 text-center text-muted">Loading...</p></div>
+  <div class="flex-1 overflow-y-auto px-6" id="cart-body">
+    <p class="py-10 text-center text-muted">Loading...</p>
+  </div>
   <div class="border-t border-line p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]" id="cart-foot" hidden>
     <div id="cart-free" class="mb-3 text-[13px] text-muted"></div>
-    <div class="mb-4 flex items-baseline justify-between"><span class="text-muted">Subtotal</span><b class="text-[20px]" id="cart-subtotal"></b></div>
+    <div class="mb-4 flex items-baseline justify-between">
+      <span class="text-muted">Subtotal</span>
+      <b class="text-[20px]" id="cart-subtotal"></b>
+    </div>
     <a id="cart-checkout" class="btn btn-primary w-full" href="{% url 'orders:checkout' cc %}">Checkout</a>
   </div>
 </aside>

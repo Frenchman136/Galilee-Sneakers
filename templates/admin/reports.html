@@ -1,16 +1,38 @@
 {% extends "admin/base.html" %}
 {% block content %}
 <div class="gx gx-page">
-  <header class="gx-hello"><div><h1>Reports</h1><p>Choose the month and country, then print a PDF or open the spreadsheet. Every report has your shop name, logo, the month and your stamp.</p></div></header>
+  <header class="gx-hello">
+    <div>
+      <h1>Reports</h1>
+      <p>Choose the month and country, then print a PDF or open the spreadsheet. Every report has your shop name, logo, the month and your stamp.</p>
+    </div>
+  </header>
   <section class="gx-card">
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px">
-      <label class="gx-field">Month<select id="rp-period" class="gx-input">{% for v, l in months %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select></label>
-      <label class="gx-field">Country<select id="rp-country" class="gx-input">{% for c in countries %}<option value="{{ c.code }}">{{ c.name }} ({{ c.currency_code }})</option>{% endfor %}</select></label>
+      <label class="gx-field">Month
+        <select id="rp-period" class="gx-input">
+          {% for v, l in months %}
+          <option value="{{ v }}">{{ l }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="gx-field">Country
+        <select id="rp-country" class="gx-input">
+          {% for c in countries %}
+          <option value="{{ c.code }}">
+            {{ c.name }} ({{ c.currency_code }})
+          </option>
+          {% endfor %}
+        </select>
+      </label>
     </div>
   </section>
   {% for key, title, text in kinds %}
   <section class="gx-card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-    <div><h3 style="margin:0">{{ title }}</h3><p class="gx-hint" style="margin:2px 0 0">{{ text }}</p></div>
+    <div>
+      <h3 style="margin:0">{{ title }}</h3>
+      <p class="gx-hint" style="margin:2px 0 0">{{ text }}</p>
+    </div>
     <div style="display:flex;gap:8px">
       <a class="gx-btn rp" data-k="{{ key }}" data-f="pdf" data-view="1" target="_blank">Open PDF</a>
       <a class="gx-btn rp" data-k="{{ key }}" data-f="pdf">Download PDF</a>
@@ -21,14 +43,17 @@
 </div>
 <script>
 (function () {
-  var base = "{% url 'dashboard:reports' %}";
+  let base = "{% url 'dashboard:reports' %}";
   function go(a) { return function (e) {
     e.preventDefault();
-    var q = "?period=" + document.getElementById("rp-period").value + "&c=" + document.getElementById("rp-country").value + (a.dataset.view ? "&view=1" : "");
-    var url = base + a.dataset.k + "." + a.dataset.f + q;
+    let q = "?period=" + document.getElementById("rp-period").value + "&c=" + document.getElementById("rp-country").value + (a.dataset.view ? "&view=1" : "");
+    let url = base + a.dataset.k + "." + a.dataset.f + q;
     if (a.dataset.view) window.open(url, "_blank"); else location.href = url;
   }; }
-  document.querySelectorAll(".rp").forEach(function (a) { a.addEventListener("click", go(a)); a.href = "#"; });
+  document.querySelectorAll(".rp").forEach(function (a) { 
+    a.addEventListener("click", go(a)); 
+    a.href = "#"; 
+  });
 })();
 </script>
 {% endblock %}

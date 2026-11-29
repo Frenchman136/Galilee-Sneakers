@@ -3,15 +3,32 @@
 {% block title %}Complete payment - {{ site.shop_name }}{% endblock %}
 {% block content %}
 <div class="wrap max-w-lg py-16 text-center md:py-24" id="pay-box" data-token="{{ order.tracking_token }}" data-thanks="{% url 'orders:thanks' cc order.tracking_token %}">
-  <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-accent/10 text-accent"><span class="h-6 w-6 animate-pulse rounded-full bg-accent"></span></div>
+  <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-accent/10 text-accent">
+    <span class="h-6 w-6 animate-pulse rounded-full bg-accent"></span>
+  </div>
   <h1 class="h-lg mt-6">Check your phone.</h1>
-  <p class="mt-3 text-[17px] text-muted">Approve the {{ order.amount_due_now|money:order.currency }} payment request{% if payment %} sent to {{ payment.phone }}{% endif %}. This page updates by itself.</p>
+  <p class="mt-3 text-[17px] text-muted">
+    Approve the {{ order.amount_due_now|money:order.currency }} payment request{% if payment %} sent to {{ payment.phone }}{% endif %}. This page updates by itself.
+  </p>
   <p class="mt-6 text-[13px] text-muted">Order {{ order.reference }}</p>
-  {% if order.payment_status == "failed" %}<p class="mt-6 rounded-2xl bg-bad/10 p-4 text-bad">The payment was declined or timed out. You can place the order again, or contact us.</p>{% endif %}
+  {% if order.payment_status == "failed" %}
+    <p class="mt-6 rounded-2xl bg-bad/10 p-4 text-bad">
+      The payment was declined or timed out. You can place the order again, or contact us.
+    </p>
+  {% endif %}
   {% if mock and payment %}
-  <div class="card mt-10 p-5 text-left"><p class="eyebrow">Developer mode</p><p class="mt-1 text-[14px] text-muted">No real payment provider is connected, so pretend to be the customer's phone:</p>
-    <div class="mt-4 flex gap-3">
-      <form method="post" action="{% url 'payments:mock_outcome' payment.reference 'approve' %}" class="flex-1">{% csrf_token %}<button class="btn btn-primary w-full">Approve</button></form>
-      <form method="post" action="{% url 'payments:mock_outcome' payment.reference 'decline' %}" class="flex-1">{% csrf_token %}<button class="btn btn-ghost w-full">Decline</button></form></div></div>{% endif %}
+    <div class="card mt-10 p-5 text-left">
+      <p class="eyebrow">Developer mode</p>
+      <p class="mt-1 text-[14px] text-muted">No real payment provider is connected, so pretend to be the customer's phone:</p>
+      <div class="mt-4 flex gap-3">
+        <form method="post" action="{% url 'payments:mock_outcome' payment.reference 'approve' %}" class="flex-1">
+          {% csrf_token %}<button class="btn btn-primary w-full">Approve</button>
+        </form>
+        <form method="post" action="{% url 'payments:mock_outcome' payment.reference 'decline' %}" class="flex-1">
+          {% csrf_token %}<button class="btn btn-ghost w-full">Decline</button>
+        </form>
+      </div>
+    </div>
+  {% endif %}
 </div>
 {% endblock %}

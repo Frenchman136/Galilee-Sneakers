@@ -6,7 +6,13 @@
   <header class="gx-hello">
     <div>
       <h1>{{ hello.line }}</h1>
-      <p>{% if show_profit %}Here's how {{ country.name }} is doing.{% else %}Here's what's happening in the shop.{% endif %}</p>
+      <p>
+        {% if show_profit %}
+          Here's how {{ country.name }} is doing.
+        {% else %}
+          Here's what's happening in the shop.
+        {% endif %}
+      </p>
     </div>
     <span class="gx-date">{{ hello.date }}</span>
   </header>
@@ -15,47 +21,108 @@
   <section class="gx-hero">
     <div class="gx-bar">
       <div class="gx-pills">
-        {% for c in countries %}<a class="{% if c.code == country.code %}on{% endif %}" href="?c={{ c.code }}&days={{ period_days }}">{{ c.name }}</a>{% endfor %}
+        {% for c in countries %}
+          <a class="{% if c.code == country.code %}on{% endif %}" href="?c={{ c.code }}&days={{ period_days }}">{{ c.name }}</a>
+        {% endfor %}
       </div>
       <div class="gx-pills">
-        {% for d, label in periods %}<a class="{% if d == period_days %}on{% endif %}" href="?c={{ country.code }}&days={{ d }}">{{ label }}</a>{% endfor %}
+        {% for d, label in periods %}
+          <a class="{% if d == period_days %}on{% endif %}" href="?c={{ country.code }}&days={{ d }}">{{ label }}</a>
+        {% endfor %}
       </div>
     </div>
+
     <div class="gx-hero-main">
       <div>
         <p class="gx-big {{ headline.tone }}">{{ headline.big }}</p>
         <p class="gx-sub">{{ headline.small }}
           {% if headline.change is not None and headline.tone != 'quiet' and headline.tone != 'nocost' %}
-            <span class="gx-delta {% if headline.change >= 0 %}up{% else %}down{% endif %}">{% if headline.change >= 0 %}▲{% else %}▼{% endif %} {{ headline.change|stringformat:"+d" }}% vs {{ headline.before }}</span>
+            <span class="gx-delta {% if headline.change >= 0 %}up{% else %}down{% endif %}">
+              {% if headline.change >= 0 %}▲{% else %}▼{% endif %} {{ headline.change|stringformat:"+d" }}% vs {{ headline.before }}
+            </span>
           {% endif %}
         </p>
       </div>
-      <div class="gx-spark"><canvas id="spark"></canvas></div>
+      <div class="gx-spark">
+        <canvas id="spark"></canvas>
+      </div>
     </div>
+
     {% with t=report.totals %}
     <div class="gx-tiles">
-      <div><span>Sales</span><b>{{ t.sales|floatformat:"0g" }}</b></div>
-      <div><span>Pairs sold</span><b>{{ t.pairs }}</b></div>
-      <div><span>Expenses</span><b>{{ t.expenses|floatformat:"0g" }}</b></div>
-      <div class="{% if t.no_cost_lines and not t.profit %}muted{% elif t.net < 0 %}loss{% else %}gain{% endif %}"><span>{% if t.net < 0 %}Loss after expenses{% else %}You keep{% endif %}</span><b>{% if t.no_cost_lines and not t.profit %}–{% else %}{{ t.net|floatformat:"0g" }}{% endif %}</b></div>
+      <div>
+        <span>Sales</span>
+        <b>{{ t.sales|floatformat:"0g" }}</b>
+      </div>
+      <div>
+        <span>Pairs sold</span>
+        <b>{{ t.pairs }}</b>
+      </div>
+      <div>
+        <span>Expenses</span>
+        <b>{{ t.expenses|floatformat:"0g" }}</b>
+      </div>
+      <div class="{% if t.no_cost_lines and not t.profit %}muted{% elif t.net < 0 %}loss{% else %}gain{% endif %}">
+        <span>{% if t.net < 0 %}Loss after expenses{% else %}You keep{% endif %}</span>
+        <b>{% if t.no_cost_lines and not t.profit %}–{% else %}{{ t.net|floatformat:"0g" }}{% endif %}</b>
+      </div>
     </div>
     {% endwith %}
   </section>
   {% endif %}
 
   <section class="gx-actions">
-    {% if can_sell %}<a class="gx-act main" href="{% url 'dashboard:sell' %}"><i></i><b>Sell in shop</b><small>Record a sale</small></a>{% endif %}
-    {% if can_receive %}<a class="gx-act" href="{% url 'dashboard:receive' %}"><i></i><b>Receive stock</b><small>New pairs arrived</small></a>{% endif %}
-    {% if can_add_shoes %}<a class="gx-act" href="{% url 'admin:catalog_product_add' %}"><i></i><b>Add shoes</b><small>A new product</small></a>{% endif %}
-    {% if can_expense %}<a class="gx-act" href="{% url 'admin:core_expense_add' %}"><i></i><b>Add expense</b><small>Rent, transport…</small></a>{% endif %}
-    {% if show_profit %}<a class="gx-act" href="{% url 'dashboard:reports' %}"><i></i><b>Reports</b><small>Print or download</small></a>{% endif %}
+    {% if can_sell %}
+      <a class="gx-act main" href="{% url 'dashboard:sell' %}">
+        <i></i>
+        <b>Sell in shop</b>
+        <small>Record a sale</small>
+      </a>
+    {% endif %}
+
+    {% if can_receive %}
+      <a class="gx-act" href="{% url 'dashboard:receive' %}">
+        <i></i>
+        <b>Receive stock</b>
+        <small>New pairs arrived</small>
+      </a>
+    {% endif %}
+
+    {% if can_add_shoes %}
+      <a class="gx-act" href="{% url 'admin:catalog_product_add' %}">
+        <i></i>
+        <b>Add shoes</b>
+        <small>A new product</small>
+      </a>
+    {% endif %}
+
+    {% if can_expense %}
+      <a class="gx-act" href="{% url 'admin:core_expense_add' %}">
+        <i></i>
+        <b>Add expense</b>
+        <small>Rent, transport…</small>
+      </a>
+    {% endif %}
+
+    {% if show_profit %}
+      <a class="gx-act" href="{% url 'dashboard:reports' %}">
+        <i></i>
+        <b>Reports</b>
+        <small>Print or download</small>
+      </a>
+    {% endif %}
   </section>
 
   {% if setup_steps %}
   <section class="gx-card">
     <h3>Let's get your shop ready</h3>
     <ol class="gx-steps">
-      {% for label, done, url in setup_steps %}<li class="{% if done %}done{% endif %}"><span>{% if done %}✓{% else %}{{ forloop.counter }}{% endif %}</span><a href="{{ url }}">{{ label }}</a></li>{% endfor %}
+      {% for label, done, url in setup_steps %}
+        <li class="{% if done %}done{% endif %}">
+          <span>{% if done %}✓{% else %}{{ forloop.counter }}{% endif %}</span>
+          <a href="{{ url }}">{{ label }}</a>
+        </li>
+      {% endfor %}
     </ol>
   </section>
   {% endif %}
@@ -63,7 +130,10 @@
   <section class="gx-card">
     <h3>Needs your attention</h3>
     {% for a in attention %}
-    <div class="gx-row {{ a.tone }}"><span>{{ a.text }}</span><a class="gx-btn" href="{{ a.url }}">{{ a.button }} →</a></div>
+    <div class="gx-row {{ a.tone }}">
+      <span>{{ a.text }}</span>
+      <a class="gx-btn" href="{{ a.url }}">{{ a.button }} →</a>
+    </div>
     {% empty %}
     <p class="gx-ok">✓ All caught up. Nothing is waiting for you.</p>
     {% endfor %}
@@ -72,8 +142,13 @@
   {% if show_profit %}
   <div class="gx-two">
     <section class="gx-card">
-      <div class="gx-bar"><h3>Sales</h3>
-        <div class="gx-pills" id="gx-source"><a class="on" data-s="both">Both</a><a data-s="online">Online</a><a data-s="shop">Shop</a></div>
+      <div class="gx-bar">
+        <h3>Sales</h3>
+        <div class="gx-pills" id="gx-source">
+          <a class="on" data-s="both">Both</a>
+          <a data-s="online">Online</a>
+          <a data-s="shop">Shop</a>
+        </div>
       </div>
       <div class="gx-chart"><canvas id="c-sales"></canvas></div>
       <div id="gx-day" class="gx-day" hidden></div>
@@ -84,11 +159,22 @@
       <h3>This month's goal</h3>
       {% if goal.set %}
       <div class="gx-ring">
-        <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" class="bg"/><circle cx="60" cy="60" r="50" class="fg" pathLength="100" stroke-dasharray="{{ goal.pct }} 100"/></svg>
+        <svg viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="50" class="bg"/>
+          <circle cx="60" cy="60" r="50" class="fg" pathLength="100" stroke-dasharray="{{ goal.pct }} 100"/>
+        </svg>
         <b>{{ goal.pct }}%</b>
       </div>
-      <p><b>{{ country.currency_code }} {{ goal.sold|floatformat:"0g" }}</b> of {{ goal.target|floatformat:"0g" }}</p>
-      <p class="gx-hint">{% if goal.to_go %}{{ country.currency_code }} {{ goal.to_go|floatformat:"0g" }} to go, {{ goal.days_left }} day{{ goal.days_left|pluralize }} left.{% else %}Goal reached. Well done! 🎉{% endif %}</p>
+      <p>
+        <b>{{ country.currency_code }} {{ goal.sold|floatformat:"0g" }}</b> of {{ goal.target|floatformat:"0g" }}
+      </p>
+      <p class="gx-hint">
+        {% if goal.to_go %}
+          {{ country.currency_code }} {{ goal.to_go|floatformat:"0g" }} to go, {{ goal.days_left }} day{{ goal.days_left|pluralize }} left.
+        {% else %}
+          Goal reached. Well done! 🎉
+        {% endif %}
+      </p>
       {% else %}
       <p>Set a sales goal for the month and watch the ring fill up.</p>
       <a class="gx-btn" href="{% url 'admin:core_country_change' country.pk %}">Set a goal →</a>
@@ -101,17 +187,37 @@
     <section class="gx-card">
       <h3>Top earners</h3>
       {% for b in report.best %}
-      <div class="gx-item">{% if b.photo %}<img src="{{ b.photo }}" alt="" loading="lazy">{% else %}<i></i>{% endif %}
-        <span>{{ b.product_name }}<small>{{ b.units }} sold</small></span><b class="gain">+{{ b.profit|floatformat:"0g" }}</b></div>
-      {% empty %}<p class="gx-hint">Once shoes have a cost price and sell, your most profitable ones show here.</p>{% endfor %}
+      <div class="gx-item">
+        {% if b.photo %}
+          <img src="{{ b.photo }}" alt="" loading="lazy">
+        {% else %}
+          <i></i>
+        {% endif %}
+        <span>{{ b.product_name }}<small>{{ b.units }} sold</small></span>
+        <b class="gain">+{{ b.profit|floatformat:"0g" }}</b>
+      </div>
+      {% empty %}
+      <p class="gx-hint">Once shoes have a cost price and sell, your most profitable ones show here.</p>
+      {% endfor %}
     </section>
+
     <section class="gx-card">
       <h3>Not selling</h3>
-      {% if report.slow %}<p class="gx-hint">Nothing sold in 30 days. Think of an offer price.</p>{% endif %}
+      {% if report.slow %}
+        <p class="gx-hint">Nothing sold in 30 days. Think of an offer price.</p>
+      {% endif %}
       {% for r in report.slow %}
-      <div class="gx-item"><i></i><span>{{ r.name }}<small>{{ r.units }} pair{{ r.units|pluralize }}{% if r.tied_up %} · {{ r.tied_up|floatformat:"0g" }} tied up{% endif %}</small></span>
-        <a class="gx-btn sm" href="{% url 'admin:catalog_product_change' r.product_id %}">Put on offer</a></div>
-      {% empty %}<p class="gx-ok">✓ Everything in stock has sold recently.</p>{% endfor %}
+      <div class="gx-item">
+        <i></i>
+        <span>
+          {{ r.name }}
+          <small>{{ r.units }} pair{{ r.units|pluralize }}{% if r.tied_up %} · {{ r.tied_up|floatformat:"0g" }} tied up{% endif %}</small>
+        </span>
+        <a class="gx-btn sm" href="{% url 'admin:catalog_product_change' r.product_id %}">Put on offer</a>
+      </div>
+      {% empty %}
+      <p class="gx-ok">✓ Everything in stock has sold recently.</p>
+      {% endfor %}
     </section>
   </div>
 
@@ -119,9 +225,18 @@
     <h3>Shoes on the shelf</h3>
     {% with k=report.stock %}
     <div class="gx-tiles three">
-      <div><span>Pairs in stock</span><b>{{ k.pairs }}</b></div>
-      <div><span>You paid for them</span><b>{{ k.at_cost|floatformat:"0g" }}</b></div>
-      <div class="gain"><span>Profit waiting on the shelf</span><b>{{ k.potential_profit|floatformat:"0g" }}</b></div>
+      <div>
+        <span>Pairs in stock</span>
+        <b>{{ k.pairs }}</b>
+      </div>
+      <div>
+        <span>You paid for them</span>
+        <b>{{ k.at_cost|floatformat:"0g" }}</b>
+      </div>
+      <div class="gain">
+        <span>Profit waiting on the shelf</span>
+        <b>{{ k.potential_profit|floatformat:"0g" }}</b>
+      </div>
     </div>
     {% endwith %}
   </section>
@@ -130,8 +245,15 @@
   <section class="gx-card">
     <h3>What just happened</h3>
     {% for f in feed %}
-    <a class="gx-feed" href="{% url 'admin:orders_order_change' f.pk %}"><i>{% if f.icon == 'shop' %}🛒{% else %}📦{% endif %}</i><span>{{ f.text }}</span><b>{{ f.amount }}</b><small>{{ f.ago }}</small></a>
-    {% empty %}<p class="gx-hint">Sales and orders will appear here as they happen.</p>{% endfor %}
+    <a class="gx-feed" href="{% url 'admin:orders_order_change' f.pk %}">
+      <i>{% if f.icon == 'shop' %}🛒{% else %}📦{% endif %}</i>
+      <span>{{ f.text }}</span>
+      <b>{{ f.amount }}</b>
+      <small>{{ f.ago }}</small>
+    </a>
+    {% empty %}
+    <p class="gx-hint">Sales and orders will appear here as they happen.</p>
+    {% endfor %}
   </section>
 </div>
 
@@ -142,30 +264,108 @@
 <script>
 (function () {
   if (!window.Chart) return;
-  var d = JSON.parse(document.getElementById("chart-data").textContent);
-  var detail = JSON.parse(document.getElementById("day-data").textContent);
-  var cur = "{{ country.currency_code }}";
-  var dark = document.documentElement.classList.contains("dark");
-  var grid = dark ? "rgba(255,255,255,.1)" : "rgba(0,0,0,.07)";
+  let d = JSON.parse(document.getElementById("chart-data").textContent);
+  let detail = JSON.parse(document.getElementById("day-data").textContent);
+  let cur = "{{ country.currency_code }}";
+  let dark = document.documentElement.classList.contains("dark");
+  let grid = dark ? "rgba(255,255,255,.1)" : "rgba(0,0,0,.07)";
   Chart.defaults.color = dark ? "#f5f5f7" : "#1d1d1f";
   Chart.defaults.font.family = "Inter, system-ui, sans-serif";
-  var one = d.labels.length === 1;
+  let one = d.labels.length === 1;
 
   new Chart(document.getElementById("spark"), { type: "line",
-    data: { labels: d.labels, datasets: [{ data: one ? [0].concat(d.profit) : d.profit, borderColor: "#34c759", backgroundColor: "rgba(52,199,89,.15)", fill: true, tension: .35, pointRadius: 0, borderWidth: 2 }] },
-    options: { responsive: true, maintainAspectRatio: false, events: [], plugins: { legend: { display: false }, tooltip: { enabled: false } }, scales: { x: { display: false }, y: { display: false } } } });
+    data: { 
+      labels: d.labels, 
+      datasets: [{ 
+        data: one ? [0].concat(d.profit) : d.profit, 
+        borderColor: "#34c759", 
+        backgroundColor: "rgba(52,199,89,.15)", 
+        fill: true, 
+        tension: .35, 
+        pointRadius: 0, 
+        borderWidth: 2 
+      }] 
+    },
 
-  var bars = new Chart(document.getElementById("c-sales"), { type: "bar",
-    data: { labels: d.labels, datasets: [
-      { label: "Online", data: d.online, backgroundColor: "#0a84ff", borderRadius: 6, stack: "s" },
-      { label: "Shop", data: d.shop, backgroundColor: "#34c759", borderRadius: 6, stack: "s" } ] },
-    options: { responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
-      plugins: { legend: { position: "bottom", labels: { usePointStyle: true, boxWidth: 8 } },
-        tooltip: { callbacks: { label: function (c) { return c.dataset.label + ": " + cur + " " + c.parsed.y.toLocaleString(); } } } },
-      scales: { x: { stacked: true, grid: { display: false }, ticks: { maxTicksLimit: 8 } }, y: { stacked: true, grid: { color: grid }, ticks: { callback: function (v) { return v.toLocaleString(); } } } },
+    options: { 
+      responsive: true, 
+      maintainAspectRatio: false, 
+      events: [], 
+      plugins: { 
+        legend: { display: false }, 
+        tooltip: { enabled: false } }, 
+        scales: { x: { display: false }, 
+        y: { display: false } 
+      } 
+    } 
+  });
+
+  let bars = new Chart(document.getElementById("c-sales"), { 
+    type: "bar",
+    data: { 
+      labels: d.labels, 
+      datasets: [
+        { 
+          label: "Online", 
+          data: d.online, 
+          backgroundColor: "#0a84ff", 
+          borderRadius: 6, 
+          stack: "s" 
+        },
+
+        { 
+          label: "Shop", 
+          data: d.shop, 
+          backgroundColor: "#34c759", 
+          borderRadius: 6, 
+          stack: "s" 
+        } 
+      ] 
+    },
+
+    options: { 
+      responsive: true, 
+      maintainAspectRatio: false, 
+      interaction: { 
+        mode: "index", 
+        intersect: false 
+      },
+      plugins: { 
+        legend: { 
+          position: "bottom", 
+          labels: { 
+            usePointStyle: true, 
+            boxWidth: 8 
+          } 
+        },
+
+        tooltip: { 
+          callbacks: {
+            label: function (c) { 
+              return c.dataset.label + ": " + cur + " " + c.parsed.y.toLocaleString(); 
+            } 
+          } 
+        } 
+      },
+
+      scales: { 
+        x: { 
+          stacked: true, 
+          grid: { display: false }, 
+          ticks: { maxTicksLimit: 8 } 
+        }, 
+        y: { 
+          stacked: true, 
+          grid: { color: grid }, 
+          ticks: { 
+            callback: function (v) { return v.toLocaleString(); } 
+          } 
+        } 
+      },
+
       onClick: function (e, els) {
         if (!els.length) return;
-        var label = d.labels[els[0].index], box = document.getElementById("gx-day"), rows = detail[label] || [];
+        let label = d.labels[els[0].index], box = document.getElementById("gx-day"), rows = detail[label] || [];
         box.hidden = false;
         box.innerHTML = "<b>" + label + "</b>" + (rows.length ? rows.map(function (r) {
           return "<div><span>" + r.name.replace(/</g, "&lt;") + " <small>" + r.source + " · " + r.qty + " pair" + (r.qty > 1 ? "s" : "") + "</small></span><b>" + cur + " " + r.sales.toLocaleString() + "</b></div>";
@@ -176,8 +376,10 @@
     a.addEventListener("click", function () {
       document.querySelectorAll("#gx-source a").forEach(function (x) { x.classList.remove("on"); });
       a.classList.add("on");
-      var s = a.dataset.s;
-      bars.setDatasetVisibility(0, s !== "shop"); bars.setDatasetVisibility(1, s !== "online"); bars.update();
+      let s = a.dataset.s;
+      bars.setDatasetVisibility(0, s !== "shop"); 
+      bars.setDatasetVisibility(1, s !== "online"); 
+      bars.update();
     });
   });
 })();

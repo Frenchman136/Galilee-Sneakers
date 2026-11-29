@@ -1,20 +1,29 @@
 {% extends "admin/base.html" %}
 {% block content %}
 <div class="gx gx-page">
-  <header class="gx-hello"><div><h1>Receive stock</h1><p>New pairs arrived? Choose the shoe, type how many in each size, and what you paid per pair.</p></div></header>
+  <header class="gx-hello">
+    <div>
+      <h1>Receive stock</h1>
+      <p>New pairs arrived? Choose the shoe, type how many in each size, and what you paid per pair.</p>
+    </div>
+  </header>
 
   <section class="gx-card">
     <h3>1. Which shoe?</h3>
     <input id="r-search" class="gx-input" type="search" placeholder="🔍  Search shoes…" autocomplete="off">
     <div id="r-list" class="r-list"></div>
-    <p class="gx-hint">A brand-new shoe? <a href="{{ add_url }}" style="color:var(--blue)">Add it first</a>, then come back here to add its stock.</p>
+    <p class="gx-hint">
+      A brand-new shoe? <a href="{{ add_url }}" style="color:var(--blue)">Add it first</a>, then come back here to add its stock.
+    </p>
   </section>
 
   <section class="gx-card" id="r-step2" hidden>
     <h3>2. How many pairs in each size? <span id="r-name" class="gx-hint"></span></h3>
     <div id="r-grid" class="r-grid"></div>
     <div id="r-colorbox" style="margin-top:12px;max-width:300px">
-      <label class="gx-field">Colour <small id="r-colorhint">(optional)</small><input id="r-color" maxlength="40" list="r-colors" autocomplete="off"></label>
+      <label class="gx-field">Colour <small id="r-colorhint">(optional)</small>
+        <input id="r-color" maxlength="40" list="r-colors" autocomplete="off">
+      </label>
       <datalist id="r-colors"></datalist>
     </div>
   </section>
@@ -22,11 +31,23 @@
   <section class="gx-card" id="r-step3" hidden>
     <h3>3. Cost and note</h3>
     {% if show_cost %}
-    {% if countries|length > 1 %}<div class="gx-pills" id="r-countries" style="margin-bottom:10px;width:max-content">{% for c in countries %}<a data-c="{{ c.code }}" class="{% if forloop.first %}on{% endif %}">{{ c.name }} ({{ c.currency }})</a>{% endfor %}</div>{% endif %}
-    <label class="gx-field" style="max-width:320px">What you paid for ONE pair <small id="r-curr"></small><input id="r-cost" type="number" min="0" inputmode="numeric" placeholder="e.g. 80000"></label>
-    <p class="gx-hint" id="r-avg"></p>
+      {% if countries|length > 1 %}
+        <div class="gx-pills" id="r-countries" style="margin-bottom:10px;width:max-content">
+          {% for c in countries %}
+          <a data-c="{{ c.code }}" class="{% if forloop.first %}on{% endif %}">
+            {{ c.name }} ({{ c.currency }})
+          </a>
+          {% endfor %}
+        </div>
+      {% endif %}
+      <label class="gx-field" style="max-width:320px">What you paid for ONE pair <small id="r-curr"></small>
+        <input id="r-cost" type="number" min="0" inputmode="numeric" placeholder="e.g. 80000">
+      </label>
+      <p class="gx-hint" id="r-avg"></p>
     {% endif %}
-    <label class="gx-field" style="margin-top:10px">Note (optional), e.g. supplier name<input id="r-note" maxlength="150"></label>
+    <label class="gx-field" style="margin-top:10px">Note (optional), e.g. supplier name
+      <input id="r-note" maxlength="150">
+    </label>
     <p id="r-error" class="t-error" hidden></p>
     <p id="r-ok" class="gx-ok" hidden></p>
     <button id="r-go" class="gx-primary" style="margin-top:12px;max-width:320px" disabled>Add to stock</button>
@@ -34,81 +55,262 @@
 </div>
 
 <style>
-.r-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0}
-.r-p{border:1px solid var(--line);border-radius:16px;overflow:hidden;cursor:pointer;background:var(--card);padding:0;text-align:left;color:inherit}
-.r-p img,.r-p .ph{width:100%;aspect-ratio:1.4;object-fit:cover;background:rgba(128,128,128,.15);display:block}.r-p span{display:block;padding:8px 10px;font-size:13px;font-weight:600}
-.r-p.on{outline:2px solid #0071e3}
-.r-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
-.r-cell{border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
-.r-cell b{display:block;font-size:17px}.r-cell small{display:block;color:var(--mute);font-size:11.5px;margin-bottom:6px}
-.r-cell input{width:100%;text-align:center;padding:10px 4px;border-radius:10px;border:1px solid var(--line);background:rgba(128,128,128,.08);color:inherit;font-size:16px}
-.t-error{color:var(--red);font-size:13.5px}
+.r-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 12px 0
+}
+
+.r-p {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--card);
+  padding: 0;
+  text-align: left;
+  color: inherit
+}
+
+.r-p img,.r-p .ph { 
+  width: 100%;
+  aspect-ratio: 1.4;
+  object-fit: cover;
+  background: rgba(128,128,128,.15);
+  display: block
+}
+
+.r-p span {
+  display: block;
+  padding: 8px 10px;
+  font-size: 13px;
+  font-weight: 600
+}
+
+.r-p.on {
+  outline: 2px solid #0071e3
+}
+
+.r-grid { 
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px,1fr));
+  gap: 10px
+}
+
+.r-cell {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px;
+  text-align: center
+}
+
+.r-cell b{
+  display: block;
+  font-size: 17px
+}
+
+.r-cell small{ 
+  display: block;
+  color: var(--mute);
+  font-size: 11.5px;
+  margin-bottom: 6px
+}
+
+.r-cell input {
+  width: 100%;
+  text-align: center;
+  padding: 10px 4px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: rgba(128,128,128,.08);
+  color: inherit;
+  font-size: 16px
+}
+
+.t-error {
+  color: var(--red);
+  font-size: 13.5px
+  }
 </style>
+
 {{ products|json_script:"r-data" }}
 {{ countries|json_script:"r-countries-data" }}
 <script>
 (function () {
-  var products = JSON.parse(document.getElementById("r-data").textContent);
-  var countries = JSON.parse(document.getElementById("r-countries-data").textContent);
-  var showCost = {{ show_cost|yesno:"true,false" }};
-  var country = countries.length ? countries[0].code : "UG", cur = null;
-  var $ = function (id) { return document.getElementById(id); };
-  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
-  function money(n) { return Number(n).toLocaleString(); }
-  function currency() { var c = countries.filter(function (x) { return x.code === country; })[0]; return c ? c.currency : ""; }
+  let products = JSON.parse(document.getElementById("r-data").textContent);
+  let countries = JSON.parse(document.getElementById("r-countries-data").textContent);
+  let showCost = {{ show_cost|yesno:"true,false" }};
+  let country = countries.length ? countries[0].code : "UG", cur = null;
+  let $ = function (id) { return document.getElementById(id); };
+  function el(t, c, x) { 
+    let e = document.createElement(t); 
+    if (c) e.className = c; 
+    if (x != null) e.textContent = x; 
+    return e; 
+  }
+  function money(n) { 
+    return Number(n).toLocaleString(); 
+  }
+  function currency() { 
+    let c = countries.filter( function (x) { 
+      return x.code === country; 
+    })[0]; 
+    return c ? c.currency : ""; 
+  }
 
   function list() {
-    var q = $("r-search").value.trim().toLowerCase(), box = $("r-list"); box.innerHTML = "";
-    products.forEach(function (p) {
-      if (q && p.name.toLowerCase().indexOf(q) < 0) return;
-      var b = el("button", "r-p" + (cur && cur.id === p.id ? " on" : "")); b.type = "button";
-      if (p.photo) { var i = el("img"); i.src = p.photo; i.alt = ""; i.loading = "lazy"; b.appendChild(i); } else b.appendChild(el("div", "ph"));
-      b.appendChild(el("span", null, p.name)); b.onclick = function () { choose(p); }; box.appendChild(b);
+    let q = $("r-search").value.trim().toLowerCase(), box = $("r-list"); 
+    box.innerHTML = "";
+    products.forEach(
+      function (p) {
+        if (q && p.name.toLowerCase().indexOf(q) < 0) return;
+        let b = el("button", "r-p" + (cur && cur.id === p.id ? " on" : "")); 
+        b.type = "button";
+        if (p.photo) { 
+          let i = el("img"); 
+          i.src = p.photo; 
+          i.alt = ""; 
+          i.loading = "lazy"; 
+          b.appendChild(i); 
+        } else b.appendChild(el("div", "ph"));
+        b.appendChild(el("span", null, p.name)); 
+        b.onclick = function () { choose(p); }; 
+        box.appendChild(b);
     });
   }
+
   function choose(p) {
-    cur = p; list(); $("r-step2").hidden = false; $("r-step3").hidden = false; $("r-name").textContent = "· " + p.name;
-    var colors = []; p.variants.forEach(function (v) { if (v.color && colors.indexOf(v.color) < 0) colors.push(v.color); });
-    var dl = $("r-colors"); dl.innerHTML = ""; colors.forEach(function (c) { var o = document.createElement("option"); o.value = c; dl.appendChild(o); });
+    cur = p; 
+    list(); 
+    $("r-step2").hidden = false; 
+    $("r-step3").hidden = false; 
+    $("r-name").textContent = "· " + p.name;
+    let colors = []; 
+    p.variants.forEach(
+      function (v) { 
+        if (v.color && colors.indexOf(v.color) < 0) colors.push(v.color); 
+      }
+    );
+    let dl = $("r-colors"); 
+    dl.innerHTML = ""; 
+    colors.forEach(
+      function (c) { 
+        let o = document.createElement("option"); 
+        o.value = c; 
+        dl.appendChild(o); 
+      }
+    );
+
     $("r-color").value = colors.length === 1 ? colors[0] : "";
     $("r-colorhint").textContent = colors.length > 1 ? "(this shoe has several colours: pick which one arrived)" : colors.length === 1 ? "(already filled in for you)" : "(optional)";
     $("r-color").oninput = drawGrid; drawGrid();
-    $("r-ok").hidden = true; $("r-error").hidden = true; hint(); check();
+    $("r-ok").hidden = true; 
+    $("r-error").hidden = true; 
+    hint(); 
+    check();
     $("r-step2").scrollIntoView({ behavior: "smooth", block: "start" });
   }
+
   function drawGrid() {
-    var p = cur, grid = $("r-grid"), col = $("r-color").value.trim(); grid.innerHTML = "";
-    var keep = {}; Array.prototype.forEach.call(document.querySelectorAll("#r-grid input"), function (i) { if (i.value) keep[i.dataset.size] = i.value; });
-    var sizes = p.sizes.slice();
-    p.variants.forEach(function (v) { if (sizes.indexOf(v.size) < 0) sizes.push(v.size); });
+    let p = cur, grid = $("r-grid"), col = $("r-color").value.trim(); 
+    grid.innerHTML = "";
+    let keep = {}; 
+    Array.prototype.forEach.call(
+      document.querySelectorAll("#r-grid input"), function (i) { 
+        if (i.value) keep[i.dataset.size] = i.value; 
+      }
+    );
+    let sizes = p.sizes.slice();
+    p.variants.forEach(
+      function (v) { 
+        if (sizes.indexOf(v.size) < 0) sizes.push(v.size); 
+      }
+    );
     sizes.forEach(function (s) {
-      var have = p.variants.filter(function (v) { return v.size === s && (!col || v.color === col); }).reduce(function (a, v) { return a + v.stock; }, 0);
-      var cell = el("div", "r-cell"); cell.appendChild(el("b", null, s === "ONE" ? "One size" : s)); cell.appendChild(el("small", null, have + " in stock"));
-      var inp = el("input"); inp.type = "number"; inp.min = 0; inp.inputMode = "numeric"; inp.placeholder = "+0"; inp.dataset.size = s; inp.oninput = check;
+      let have = p.variants.filter(
+        function (v) { 
+          return v.size === s && (!col || v.color === col); 
+        }
+      ).reduce(
+        function (a, v) { 
+          return a + v.stock; 
+        }, 0);
+      let cell = el("div", "r-cell"); 
+      cell.appendChild(el("b", null, s === "ONE" ? "One size" : s)); 
+      cell.appendChild(el("small", null, have + " in stock"));
+      let inp = el("input"); 
+      inp.type = "number"; 
+      inp.min = 0; 
+      inp.inputMode = "numeric"; 
+      inp.placeholder = "+0"; 
+      inp.dataset.size = s; 
+      inp.oninput = check;
       if (keep[s]) inp.value = keep[s];
-      cell.appendChild(inp); grid.appendChild(cell);
+      cell.appendChild(inp); 
+      grid.appendChild(cell);
     });
   }
-  function rows() { return Array.prototype.slice.call(document.querySelectorAll("#r-grid input")).map(function (i) { return { size: i.dataset.size, qty: parseInt(i.value || "0", 10) || 0 }; }).filter(function (r) { return r.qty > 0; }); }
-  function check() { $("r-go").disabled = !cur || !rows().length; hint(); }
+  function rows() { 
+    return Array.prototype.slice.call(
+      document.querySelectorAll("#r-grid input")).map(
+        function (i) { 
+          return { 
+            size: i.dataset.size, 
+            qty: parseInt(i.value || "0", 10) || 0 
+          }; 
+        }
+      ).filter(
+        function (r) { 
+          return r.qty > 0; 
+        }
+      ); 
+    }
+
+  function check() { 
+    $("r-go").disabled = !cur || !rows().length; 
+    hint(); 
+  }
   function hint() {
     if (!showCost || !cur) return;
     $("r-curr").textContent = "(" + currency() + ")";
-    var old = cur.costs[country], r = rows().reduce(function (a, x) { return a + x.qty; }, 0), paid = parseInt($("r-cost").value || "0", 10) || 0;
-    var have = cur.variants.reduce(function (a, v) { return a + v.stock; }, 0), msg = "";
+    let old = cur.costs[country], r = rows().reduce(
+      function (a, x) {
+         return a + x.qty; 
+        }, 0), paid = parseInt($("r-cost").value || "0", 10) || 0;
+    let have = cur.variants.reduce(function (a, v) { 
+      return a + v.stock; 
+    }, 0), msg = "";
     if (old) msg = "Current cost: " + currency() + " " + money(old) + " per pair." + (paid && have && r ? " After this delivery the average becomes about " + currency() + " " + money(Math.round((have * old + r * paid) / (have + r))) + "." : "");
     if (!cur.has_price[country]) msg = "This shoe has no " + currency() + " price yet. The stock will be added, but set the price on the product page.";
     $("r-avg").textContent = msg;
   }
   $("r-search").addEventListener("input", list);
   if ($("r-cost")) $("r-cost").addEventListener("input", hint);
-  document.querySelectorAll("#r-countries a").forEach(function (a) { a.onclick = function () {
-    document.querySelectorAll("#r-countries a").forEach(function (x) { x.classList.remove("on"); }); a.classList.add("on"); country = a.dataset.c; hint(); }; });
+  document.querySelectorAll("#r-countries a").forEach(function (a) { 
+    a.onclick = function () {
+      document.querySelectorAll("#r-countries a").forEach(function (x) { 
+        x.classList.remove("on"); 
+      }); a.classList.add("on"); country = a.dataset.c; hint(); 
+    }; 
+  });
 
   $("r-go").onclick = function () {
-    var b = $("r-go"), err = $("r-error"); err.hidden = true; $("r-ok").hidden = true; b.disabled = true; b.textContent = "Saving…";
+    let b = $("r-go"), err = $("r-error"); 
+    err.hidden = true; 
+    $("r-ok").hidden = true; 
+    b.disabled = true; 
+    b.textContent = "Saving…";
     fetch("{% url 'dashboard:receive_submit' %}", { method: "POST", headers: { "Content-Type": "application/json", "X-CSRFToken": "{{ csrf_token }}" },
-      body: JSON.stringify({ product: cur.id, country: country, color: $("r-color").value, rows: rows(), cost: $("r-cost") ? $("r-cost").value : null, note: $("r-note").value }) })
+      body: JSON.stringify({ 
+        product: cur.id, 
+        country: country, 
+        color: $("r-color").value, 
+        rows: rows(), 
+        cost: $("r-cost") ? $("r-cost").value : null, 
+        note: $("r-note").value 
+      }) 
+    })
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
       .then(function (res) {
         b.textContent = "Add to stock";

@@ -1,2 +1,9 @@
-{% for product in products %}{% include "components/product_card.html" with eager=forloop.first %}{% empty %}
-<div class="col-span-full py-20 text-center"><p class="h-md">Nothing matches that.</p><p class="mt-2 text-muted">Try removing a filter.</p><a class="btn btn-ghost mt-6" href="{{ clear_url }}">Clear filters</a></div>{% endfor %}
+{% for product in products %}
+    {% include "components/product_card.html" with eager=forloop.first %}
+    {% empty %}
+    <div class="col-span-full py-20 text-center">
+        <p class="h-md">Nothing matches that.</p>
+        <p class="mt-2 text-muted">Try removing a filter.</p>
+        <a class="btn btn-ghost mt-6" href="{{ clear_url }}">Clear filters</a>
+    </div>
+{% endfor %}

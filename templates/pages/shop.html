@@ -2,46 +2,124 @@
 {% load shop_tags %}
 {% block title %}{% if category_obj %}{{ category_obj.name }}{% else %}All shoes{% endif %} - {{ site.shop_name }}{% endblock %}
 {% block content %}
-<section class="wrap pt-8 md:pt-14">
-  <h1 class="h-lg reveal">{% if query %}Results for "{{ query }}"{% elif category_obj %}{{ category_obj.name }}{% else %}All shoes{% endif %}</h1>
-  <p class="mt-2 text-muted" id="result-count">{{ total }} style{{ total|pluralize }}</p>
+  <section class="wrap pt-8 md:pt-14">
+    <h1 class="h-lg reveal">
+      {% if query %}
+        Results for "{{ query }}"
+      {% elif category_obj %}
+        {{ category_obj.name }}
+      {% else %}
+        All shoes
+      {% endif %}
+    </h1>
+    <p class="mt-2 text-muted" id="result-count">{{ total }} style{{ total|pluralize }}</p>
 
-  <form id="filters" method="get" class="mt-6" data-grid="#grid" data-more="#more" data-count="#result-count">
-    <div class="flex gap-2">
-      <input class="field !rounded-full" type="search" name="q" value="{{ query }}" placeholder="Search shoes" id="search-input" autocomplete="off" enterkeyhint="search">
-      <button type="button" class="btn btn-ghost shrink-0" data-open="filter-sheet">Filters</button>
-    </div>
-    {% if subcategories %}
-    <div class="no-scrollbar mt-4 flex gap-2 overflow-x-auto">
-      <a class="chip" href="{% url 'catalog:category' cc category_obj.slug %}">All</a>
-      {% for c in subcategories %}<a class="chip" href="{% url 'catalog:category' cc c.slug %}">{{ c.name }}</a>{% endfor %}
-    </div>{% endif %}
-    <div class="no-scrollbar mt-4 flex gap-2 overflow-x-auto">
-      <label><input class="peer sr-only" type="radio" name="gender" value="" {% if not gender %}checked{% endif %}><span class="chip">Everyone</span></label>
-      <label><input class="peer sr-only" type="radio" name="gender" value="men" {% if gender == "men" %}checked{% endif %}><span class="chip">Men</span></label>
-      <label><input class="peer sr-only" type="radio" name="gender" value="women" {% if gender == "women" %}checked{% endif %}><span class="chip">Women</span></label>
-    </div>
-
-    <div class="sheet sheet-bottom" id="filter-sheet" role="dialog" aria-modal="true" aria-label="Filters">
-      <div class="grabber"></div>
-      <div class="space-y-7">
-        <div><p class="label">Sort by</p><select class="field" name="sort">
-          {% for v, l in sort_choices %}<option value="{{ v }}" {% if sort == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
-        {% if facets.sizes %}<div><p class="label">Size (EU)</p><div class="flex flex-wrap gap-2">{% for s in facets.sizes %}<label><input class="peer sr-only" type="checkbox" name="size" value="{{ s }}" {% if s in selected.size %}checked{% endif %}><span class="chip">{{ s }}</span></label>{% endfor %}</div></div>{% endif %}
-        {% if facets.brands %}<div><p class="label">Brand</p><div class="flex flex-wrap gap-2">{% for b in facets.brands %}<label><input class="peer sr-only" type="checkbox" name="brand" value="{{ b.slug }}" {% if b.slug in selected.brand %}checked{% endif %}><span class="chip">{{ b.name }}</span></label>{% endfor %}</div></div>{% endif %}
-        {% if facets.colors %}<div><p class="label">Colour</p><div class="flex flex-wrap gap-2">{% for c in facets.colors %}<label><input class="peer sr-only" type="checkbox" name="color" value="{{ c }}" {% if c in selected.color %}checked{% endif %}><span class="chip">{{ c }}</span></label>{% endfor %}</div></div>{% endif %}
-        <div class="flex gap-4">
-          <label class="flex items-center gap-2 text-[15px]"><input type="checkbox" name="on_sale" value="1" {% if params.on_sale %}checked{% endif %} class="h-5 w-5 accent-[#0071e3]"> On sale</label>
-          <label class="flex items-center gap-2 text-[15px]"><input type="checkbox" name="in_stock" value="1" {% if params.in_stock %}checked{% endif %} class="h-5 w-5 accent-[#0071e3]"> In stock</label>
-        </div>
-        <div class="flex gap-3"><a class="btn btn-ghost flex-1" href="{{ clear_url }}">Clear</a><button type="button" class="btn btn-dark flex-1" data-close-all>Show results</button></div>
+    <form id="filters" method="get" class="mt-6" data-grid="#grid" data-more="#more" data-count="#result-count">
+      <div class="flex gap-2">
+        <input class="field !rounded-full" type="search" name="q" value="{{ query }}" placeholder="Search shoes" id="search-input" autocomplete="off" enterkeyhint="search">
+        <button type="button" class="btn btn-ghost shrink-0" data-open="filter-sheet">Filters</button>
       </div>
-    </div>
-  </form>
-</section>
 
-<section class="wrap py-8 md:py-12">
-  <div id="grid" class="grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-3 md:gap-x-6 md:gap-y-12 lg:grid-cols-4">{% include "pages/shop_grid.html" %}</div>
-  <div class="mt-12 text-center" id="more-wrap" {% if not has_more %}hidden{% endif %}><button class="btn btn-ghost" id="more" data-page="2">Show more</button></div>
-</section>
+      {% if subcategories %}
+        <div class="no-scrollbar mt-4 flex gap-2 overflow-x-auto">
+          <a class="chip" href="{% url 'catalog:category' cc category_obj.slug %}">All</a>
+          {% for c in subcategories %}
+            <a class="chip" href="{% url 'catalog:category' cc c.slug %}">{{ c.name }}</a>
+          {% endfor %}
+        </div>
+      {% endif %}
+      <div class="no-scrollbar mt-4 flex gap-2 overflow-x-auto">
+        <label>
+          <input class="peer sr-only" type="radio" name="gender" value="" {% if not gender %}checked{% endif %}>
+          <span class="chip">Everyone</span>
+        </label>
+        <label>
+          <input class="peer sr-only" type="radio" name="gender" value="men" {% if gender == "men" %}checked{% endif %}>
+          <span class="chip">Men</span>
+        </label>
+        <label>
+          <input class="peer sr-only" type="radio" name="gender" value="women" {% if gender == "women" %}checked{% endif %}>
+          <span class="chip">Women</span>
+        </label>
+      </div>
+
+      <div class="sheet sheet-bottom" id="filter-sheet" role="dialog" aria-modal="true" aria-label="Filters">
+        <div class="grabber"></div>
+        <div class="space-y-7">
+          <div>
+            <p class="label">Sort by</p>
+            <select class="field" name="sort">
+              {% for v, l in sort_choices %}
+                <option value="{{ v }}" {% if sort == v %}selected{% endif %}>
+                  {{ l }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+          {% if facets.sizes %}
+            <div>
+              <p class="label">Size (EU)</p>
+              <div class="flex flex-wrap gap-2">
+                {% for s in facets.sizes %}
+                  <label>
+                    <input class="peer sr-only" type="checkbox" name="size" value="{{ s }}" {% if s in selected.size %}checked{% endif %}>
+                    <span class="chip">{{ s }}</span>
+                  </label>
+                {% endfor %}
+              </div>
+            </div>
+          {% endif %}
+          {% if facets.brands %}
+            <div>
+              <p class="label">Brand</p>
+              <div class="flex flex-wrap gap-2">
+                {% for b in facets.brands %}
+                  <label>
+                    <input class="peer sr-only" type="checkbox" name="brand" value="{{ b.slug }}" {% if b.slug in selected.brand %}checked{% endif %}>
+                    <span class="chip">{{ b.name }}</span>
+                  </label>
+                {% endfor %}
+              </div>
+            </div>
+          {% endif %}
+          {% if facets.colors %}
+            <div>
+              <p class="label">Colour</p>
+              <div class="flex flex-wrap gap-2">
+                {% for c in facets.colors %}
+                  <label>
+                    <input class="peer sr-only" type="checkbox" name="color" value="{{ c }}" {% if c in selected.color %}checked{% endif %}>
+                    <span class="chip">{{ c }}</span>
+                  </label>
+                {% endfor %}
+              </div>
+            </div>
+          {% endif %}
+          <div class="flex gap-4">
+            <label class="flex items-center gap-2 text-[15px]">
+              <input type="checkbox" name="on_sale" value="1" {% if params.on_sale %}checked{% endif %} class="h-5 w-5 accent-[#0071e3]">
+              On sale
+            </label>
+            <label class="flex items-center gap-2 text-[15px]">
+              <input type="checkbox" name="in_stock" value="1" {% if params.in_stock %}checked{% endif %} class="h-5 w-5 accent-[#0071e3]">
+              In stock
+            </label>
+          </div>
+          <div class="flex gap-3">
+            <a class="btn btn-ghost flex-1" href="{{ clear_url }}">Clear</a>
+            <button type="button" class="btn btn-dark flex-1" data-close-all>Show results</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <section class="wrap py-8 md:py-12">
+    <div id="grid" class="grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-3 md:gap-x-6 md:gap-y-12 lg:grid-cols-4">
+      {% include "pages/shop_grid.html" %}
+    </div>
+    <div class="mt-12 text-center" id="more-wrap" {% if not has_more %}hidden{% endif %}>
+      <button class="btn btn-ghost" id="more" data-page="2">Show more</button>
+    </div>
+  </section>
 {% endblock %}
