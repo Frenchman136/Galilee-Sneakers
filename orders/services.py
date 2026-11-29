@@ -67,7 +67,7 @@ def create_order(*, country, lines, customer_name, phone="", payment_method, zon
 
     locked = {
         v.pk: v
-        for v in Variant.objects.select_for_update()
+        for v in Variant.objects.select_for_update(of=("self",))
         .select_related("product__brand", "product__category__parent")
         .filter(pk__in=merged)
     }

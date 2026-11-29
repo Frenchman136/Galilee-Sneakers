@@ -17,7 +17,7 @@ class InsufficientStock(Exception):
 @transaction.atomic
 def change_stock(variant, amount, reason, order=None, user=None, note=""):
     """Add (+) or remove (-) stock. Locks the row so two buyers cannot take the last pair."""
-    locked = Variant.objects.select_for_update().select_related("product").get(pk=variant.pk)
+    locked = Variant.objects.select_for_update(of=("self",)).select_related("product").get(pk=variant.pk)
     before = locked.stock
     after = before + amount
     if after < 0:
