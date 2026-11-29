@@ -7,7 +7,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from core.models import DeliveryZone
-from payments.providers import mock_allowed
+from payments.providers import mock_allowed, online_payments_available
 from payments.services import start_payment
 
 from . import cart as cart_service
@@ -58,7 +58,8 @@ def checkout(request, country):
     else:
         form = CheckoutForm(country=country)
     ctx = {"cart": payload, "form": form, "error": error, "zones_json": _zones_json(country),
-           "deposit": country.cod_deposit}
+                      # Only promise a deposit when it can really be collected (a payment provider is connected).
+           "deposit": country.cod_deposit if online_payments_available() else 0}
     return render(request, "pages/checkout.html", ctx)
 
 

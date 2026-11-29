@@ -8,6 +8,8 @@
   <title>{% block title %}{{ site.shop_name }}{% endblock %}</title>
   <meta name="description" content="{% block description %}{{ site.tagline }}{% endblock %}">
   <meta name="theme-color" content="#fbfbfd">
+  <link rel="canonical" href="{% block canonical %}{{ SITE_URL }}{{ request.path }}{% endblock %}">
+  {% if request.GET.q %}<meta name="robots" content="noindex, follow">{% endif %}
   <link rel="icon" href="{% static 'brand/favicon.ico' %}" sizes="48x48">
   <link rel="icon" type="image/svg+xml" href="{% static 'brand/icon.svg' %}">
   <link rel="icon" type="image/png" sizes="32x32" href="{% static 'brand/favicon-32.png' %}">
