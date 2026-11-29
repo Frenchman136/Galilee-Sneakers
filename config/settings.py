@@ -235,6 +235,14 @@ SESSION_COOKIE_AGE = 60 * 60 * 24 * 30  # carts survive a month
 def _can(permission):
     return lambda request: request.user.has_perm(permission)
 
+def _static(path):
+    def url(request):
+        from django.templatetags.static import static
+
+        return static(path)
+
+    return url
+
 
 UNFOLD = {
     "SITE_TITLE": f"{SHOP_NAME} admin",
@@ -242,6 +250,11 @@ UNFOLD = {
     "SITE_SUBHEADER": "Shop manager",
     "SITE_URL": "/",
     "SITE_SYMBOL": "storefront",
+        "SITE_FAVICONS": [
+        {"rel": "icon", "sizes": "32x32", "type": "image/png", "href": _static("brand/favicon-32.png")},
+        {"rel": "icon", "type": "image/svg+xml", "href": _static("brand/icon.svg")},
+        {"rel": "apple-touch-icon", "href": _static("brand/apple-touch-icon.png")},
+    ],
     "DASHBOARD_CALLBACK": "dashboard.views.dashboard_callback",
     "STYLES": ["/static/admin/galilee.css?v=4"],
     "SIDEBAR": {

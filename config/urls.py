@@ -3,6 +3,7 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.contrib.sitemaps.views import sitemap
 from django.urls import include, path, register_converter
+from django.views.generic import RedirectView
 
 from catalog.sitemaps import ShopSitemap
 from core import views as core_views
@@ -21,6 +22,7 @@ urlpatterns = [
     path("dashboard/", include("dashboard.urls")),
     # Order tracking is country independent (links are sent by SMS/email)
     path("", include("orders.urls_global")),
+    path("favicon.ico", RedirectView.as_view(url=settings.STATIC_URL + "brand/favicon.ico", permanent=True)),
     path("robots.txt", core_views.robots_txt, name="robots"),
     path("sitemap.xml", sitemap, {"sitemaps": {"shop": ShopSitemap}}, name="sitemap"),
     path("", core_views.root_redirect, name="root"),
