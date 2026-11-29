@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.sitemaps import Sitemap
 from django.urls import reverse
 
@@ -8,6 +9,7 @@ from .models import Product
 
 class ShopSitemap(Sitemap):
     changefreq = "weekly"
+    protocol = "http" if settings.DEBUG else "https"
 
     def items(self):
         out = []
