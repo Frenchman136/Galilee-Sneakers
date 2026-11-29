@@ -5,14 +5,8 @@
 
   <header class="gx-hello">
     <div>
-      <h1>{{ hello.line }}</h1>
-      <p>
-        {% if show_profit %}
-          Here's how {{ country.name }} is doing.
-        {% else %}
-          Here's what's happening in the shop.
-        {% endif %}
-      </p>
+      <h1>{{ hello.line }} 👋</h1>
+      <p>{% if show_profit %}Here's how {{ country.name }} is doing.{% else %}Here's what's happening in the shop.{% endif %}</p>
     </div>
     <span class="gx-date">{{ hello.date }}</span>
   </header>
@@ -72,45 +66,11 @@
   {% endif %}
 
   <section class="gx-actions">
-    {% if can_sell %}
-      <a class="gx-act main" href="{% url 'dashboard:sell' %}">
-        <i></i>
-        <b>Sell in shop</b>
-        <small>Record a sale</small>
-      </a>
-    {% endif %}
-
-    {% if can_receive %}
-      <a class="gx-act" href="{% url 'dashboard:receive' %}">
-        <i></i>
-        <b>Receive stock</b>
-        <small>New pairs arrived</small>
-      </a>
-    {% endif %}
-
-    {% if can_add_shoes %}
-      <a class="gx-act" href="{% url 'admin:catalog_product_add' %}">
-        <i></i>
-        <b>Add shoes</b>
-        <small>A new product</small>
-      </a>
-    {% endif %}
-
-    {% if can_expense %}
-      <a class="gx-act" href="{% url 'admin:core_expense_add' %}">
-        <i></i>
-        <b>Add expense</b>
-        <small>Rent, transport…</small>
-      </a>
-    {% endif %}
-
-    {% if show_profit %}
-      <a class="gx-act" href="{% url 'dashboard:reports' %}">
-        <i></i>
-        <b>Reports</b>
-        <small>Print or download</small>
-      </a>
-    {% endif %}
+    {% if can_sell %}<a class="gx-act main" href="{% url 'dashboard:sell' %}"><i>🛒</i><b>Sell in shop</b><small>Record a sale</small></a>{% endif %}
+    {% if can_receive %}<a class="gx-act" href="{% url 'dashboard:receive' %}"><i>📦</i><b>Receive stock</b><small>New pairs arrived</small></a>{% endif %}
+    {% if can_add_shoes %}<a class="gx-act" href="{% url 'admin:catalog_product_add' %}"><i>👟</i><b>Add shoes</b><small>A new product</small></a>{% endif %}
+    {% if can_expense %}<a class="gx-act" href="{% url 'admin:core_expense_add' %}"><i>💸</i><b>Add expense</b><small>Rent, transport…</small></a>{% endif %}
+    {% if show_profit %}<a class="gx-act" href="{% url 'dashboard:reports' %}"><i>📄</i><b>Reports</b><small>Print or download</small></a>{% endif %}
   </section>
 
   {% if setup_steps %}
