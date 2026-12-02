@@ -3,13 +3,24 @@ provider must not break checkout."""
 import logging
 
 from django.conf import settings
-from django.core.mail import send_mail
+from django.core.mail import EmailMultiAlternatives
+from django.utils.html import escape, linebreaks
 from django.utils.module_loading import import_string
 
 from .models import Message
 
 logger = logging.getLogger(__name__)
 
+def _html(body):
+    """Simple branded HTML wrapper around the plain-text message."""
+    return (
+        '<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#111">'
+        f'<h2 style="margin:0 0 12px">{escape(settings.SHOP_NAME)}</h2>'
+        f'<div style="font-size:15px;line-height:1.5">{linebreaks(escape(body))}</div>'
+        '<hr style="border:none;border-top:1px solid #ddd;margin:20px 0">'
+        f'<p style="font-size:12px;color:#777">You got this because you ordered from {escape(settings.SHOP_NAME)}.</p>'
+        '</div>'
+    )
 
 def send_message(channel, to, body, *, subject="", template=""):
     if not to:
@@ -17,7 +28,12 @@ def send_message(channel, to, body, *, subject="", template=""):
     msg = Message.objects.create(channel=channel, to=to, subject=subject, body=body, template=template)
     try:
         if channel == Message.EMAIL:
-            send_mail(subject or settings.SHOP_NAME, body, settings.DEFAULT_FROM_EMAIL, [to], fail_silently=False)
+            mail = EmailMultiAlternatives(
+                subject or settings.SHOP_NAME, body, settings.DEFAULT_FROM_EMAIL, [to],
+                reply_to=[settings.REPLY_TO_EMAIL] if settings.REPLY_TO_EMAIL else None,
+            )
+            mail.attach_alternative(_html(body), "text/html")
+            mail.send(fail_silently=False)
             msg.status = "sent"
         else:
             result = import_string(settings.SMS_BACKEND)().send(to, body)

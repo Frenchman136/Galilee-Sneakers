@@ -204,6 +204,7 @@ if env("EMAIL_HOST"):
 else:
     EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "orders@example.com")
+REPLY_TO_EMAIL = env("REPLY_TO_EMAIL", "")
 
 # --------------------------------------------------------------------------- API
 REST_FRAMEWORK = {
